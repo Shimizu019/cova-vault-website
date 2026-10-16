@@ -537,11 +537,11 @@ export function DemoCredentialsPage({ credentials, revealed, onTogglePassword, o
           onSubmit={handleAdd}
           error={formError}
         >
-          <Field label="Name" htmlFor="cred-name" required>
+          <Field label="Website Name" htmlFor="cred-name" required>
             <Input id="cred-name" value={formName} onChange={(e) => setFormName(e.target.value)} placeholder="e.g. Example Mail" invalid={!formName.trim()} />
           </Field>
           <Field label="Username" htmlFor="cred-username" required>
-            <Input id="cred-username" value={formUsername} onChange={(e) => setFormUsername(e.target.value)} placeholder="demo.user@example.com" autoComplete="off" invalid={!formUsername.trim()} />
+            <Input id="cred-username" value={formUsername} onChange={(e) => setFormUsername(e.target.value)} placeholder="benju or demo.user@example.com" autoComplete="off" invalid={!formUsername.trim()} />
           </Field>
           <Field label="Password" htmlFor="cred-password" required>
             <Input id="cred-password" type="password" value={formPassword} onChange={(e) => setFormPassword(e.target.value)} placeholder="DemoPass!2024" invalid={!formPassword.trim()} />
