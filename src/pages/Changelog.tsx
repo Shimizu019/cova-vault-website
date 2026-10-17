@@ -26,7 +26,7 @@ function Changelog() {
 
       <section className="py-16 lg:py-20">
         <Container className="max-w-4xl">
-          <div className="rounded-panel border border-cova-primary/40 bg-cova-surface p-1 shadow-hover">
+          <div>
             <ReleaseCard release={latest} showDownload featured />
           </div>
 
