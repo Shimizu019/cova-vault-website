@@ -8,7 +8,7 @@ function DocumentationCard({ topic }: { topic: DocumentationTopic }) {
   return (
     <Link
       to={`/documentation#${topic.id}`}
-      className="group flex flex-col rounded-card border border-cova-border bg-cova-surface p-6 shadow-card transition duration-200 hover:-translate-y-1 hover:border-cova-primary/50 hover:shadow-glow"
+      className="group flex flex-col rounded-card border border-cova-border bg-cova-surface p-6 shadow-card transition-colors duration-200 hover:border-cova-primary/50 hover:shadow-hover"
     >
       <span
         className="grid h-10 w-10 place-items-center rounded-btn bg-cova-primary/10 text-cova-accent ring-1 ring-inset ring-cova-primary/25"
