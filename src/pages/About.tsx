@@ -84,7 +84,7 @@ function About() {
               href={siteConfig.androidRepoUrl}
               target="_blank"
               rel="noreferrer"
-              className="rounded-card border border-cova-border bg-cova-surface p-6 shadow-card transition hover:border-cova-primary/50"
+              className="rounded-card border border-cova-border bg-cova-surface p-6 shadow-card transition-colors hover:border-cova-primary/50 hover:shadow-hover"
             >
               <h3 className="text-base font-semibold text-cova-text">Android repository</h3>
               <p className="mt-2 font-mono text-sm text-cova-muted">{siteConfig.androidRepo}</p>
@@ -93,7 +93,7 @@ function About() {
               href={siteConfig.websiteRepoUrl}
               target="_blank"
               rel="noreferrer"
-              className="rounded-card border border-cova-border bg-cova-surface p-6 shadow-card transition hover:border-cova-primary/50"
+              className="rounded-card border border-cova-border bg-cova-surface p-6 shadow-card transition-colors hover:border-cova-primary/50 hover:shadow-hover"
             >
               <h3 className="text-base font-semibold text-cova-text">Website repository</h3>
               <p className="mt-2 font-mono text-sm text-cova-muted">{siteConfig.websiteRepo}</p>
@@ -102,7 +102,7 @@ function About() {
               href={siteConfig.androidReleasesUrl}
               target="_blank"
               rel="noreferrer"
-              className="rounded-card border border-cova-border bg-cova-surface p-6 shadow-card transition hover:border-cova-primary/50"
+              className="rounded-card border border-cova-border bg-cova-surface p-6 shadow-card transition-colors hover:border-cova-primary/50 hover:shadow-hover"
             >
               <h3 className="text-base font-semibold text-cova-text">GitHub Releases</h3>
               <p className="mt-2 text-sm text-cova-muted">Official Android downloads</p>
