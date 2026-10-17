@@ -35,7 +35,7 @@ function PrivacySection() {
         />
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {points.map((point) => (
-            <article key={point.title} className="rounded-card border border-cova-border bg-cova-surface p-6 shadow-card">
+            <article key={point.title} className="rounded-card border border-cova-border bg-cova-elevated p-6 shadow-card">
               <span
                 className={`flex h-10 w-10 items-center justify-center rounded-btn ${point.tint}`}
                 aria-hidden="true"
