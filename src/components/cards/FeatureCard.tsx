@@ -14,7 +14,7 @@ function FeatureCard({ feature, size = 'default' }: FeatureCardProps) {
   const Icon = meta?.icon;
   return (
     <article
-      className={`group flex flex-col rounded-card border border-cova-border bg-cova-surface shadow-card transition duration-200 hover:-translate-y-0.5 hover:border-cova-primary/50 hover:shadow-hover ${
+      className={`group flex flex-col rounded-card border border-cova-border bg-cova-surface shadow-card transition-colors duration-200 hover:border-cova-primary/50 hover:shadow-hover ${
         isLarge ? 'p-7 sm:p-8' : 'p-6'
       }`}
     >
