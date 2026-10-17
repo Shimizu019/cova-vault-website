@@ -57,7 +57,7 @@ function Features() {
 
       <section className="py-16 lg:py-20">
         <Container>
-          <div className="gradient-border mx-auto max-w-2xl rounded-panel bg-cova-surface p-8 text-center shadow-hover">
+          <div className="gradient-border mx-auto max-w-2xl rounded-panel bg-cova-surface p-8 text-center shadow-card sm:p-10">
             <h2 className="text-section-title font-bold text-cova-text">Ready to try it?</h2>
             <p className="mt-3 text-base text-cova-muted">
               Android is available now from the official GitHub Releases. Windows is coming soon.
