@@ -14,7 +14,7 @@ function MoneySection() {
             balance card. My Wallet carries those records into a single current-month balance on the
             Dashboard, starting from the balance you set up.
           </p>
-          <ul className="mt-6 space-y-2 text-sm text-cova-muted">
+          <ul className="mt-6 space-y-2.5 text-sm text-cova-muted">
             {[
               'Income and expense records with categories',
               'Monthly summary, category breakdown, and budgets',
@@ -22,7 +22,7 @@ function MoneySection() {
               'Current-month wallet balance on the Dashboard',
             ].map((item) => (
               <li key={item} className="flex gap-2.5">
-                <span aria-hidden="true" className="text-cova-faint">
+                <span aria-hidden="true" className="text-cova-accent">
                   ·
                 </span>
                 <span>{item}</span>
