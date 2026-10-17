@@ -61,7 +61,7 @@ function ReleaseCard({ release, showDownload = false, featured = false }: Releas
       ) : null}
 
       {/* Full notes largely repeat the bullets above, so they sit behind a disclosure */}
-      <details className="group mt-1">
+      <details className="group mt-2">
         <summary className="inline-flex min-h-[44px] cursor-pointer list-none items-center gap-1.5 text-sm font-semibold text-cova-accent hover:underline">
           Show details
           <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true" />
