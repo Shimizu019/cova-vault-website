@@ -78,7 +78,7 @@ function Documentation() {
             ) : null}
           </div>
 
-          <div className="mt-6 grid gap-8 lg:mt-0 lg:grid-cols-[250px_1fr] lg:gap-10">
+          <div className="mt-6 grid gap-8 lg:mt-0 lg:grid-cols-[250px_1fr] lg:items-start lg:gap-10">
             {/* Desktop sidebar */}
             <nav aria-label="Documentation topics" className="hidden lg:sticky lg:top-24 lg:block lg:self-start">
               <h2 className="text-xs font-semibold uppercase tracking-wider text-cova-faint">Topics</h2>
