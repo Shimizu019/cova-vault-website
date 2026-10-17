@@ -125,7 +125,7 @@ function PlatformCard({ platform }: { platform: PlatformDownload }) {
         {isAvailable && platform.downloadUrl ? (
           <a
             href={platform.downloadUrl}
-            className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-btn bg-cova-primary px-5 text-sm font-semibold text-white transition hover:bg-cova-hover"
+            className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-btn bg-cova-primary px-5 text-sm font-semibold text-white shadow-card transition-colors hover:bg-cova-hover"
           >
             Download {meta.format}
             <span aria-hidden="true">↓</span>
@@ -133,7 +133,7 @@ function PlatformCard({ platform }: { platform: PlatformDownload }) {
         ) : (
           <a
             href={siteConfig.androidRepoUrl}
-            className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-btn border border-cova-border bg-cova-elevated px-5 text-sm font-semibold text-cova-text transition hover:border-cova-primary/50 hover:text-cova-accent"
+            className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-btn border border-cova-border bg-cova-elevated px-5 text-center text-sm font-semibold text-cova-text transition-colors hover:border-cova-primary/50 hover:text-cova-accent"
           >
             Coming soon — follow progress on GitHub
             <span aria-hidden="true">→</span>
