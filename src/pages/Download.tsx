@@ -102,13 +102,19 @@ function Download() {
                     {releaseChannelLabel(release)}
                   </span>
                 </div>
-                <div className="flex items-center gap-4 text-sm">
+                <div className="flex items-center gap-1 text-sm sm:gap-2">
                   {release.apkUrl ? (
-                    <a href={release.apkUrl} className="text-cova-accent hover:underline">
+                    <a
+                      href={release.apkUrl}
+                      className="inline-flex min-h-[44px] items-center px-2 text-cova-accent transition-colors hover:text-cova-text"
+                    >
                       Download
                     </a>
                   ) : null}
-                  <a href={release.githubReleaseUrl} className="text-cova-muted transition hover:text-cova-text">
+                  <a
+                    href={release.githubReleaseUrl}
+                    className="inline-flex min-h-[44px] items-center px-2 text-cova-muted transition-colors hover:text-cova-text"
+                  >
                     GitHub
                   </a>
                 </div>
