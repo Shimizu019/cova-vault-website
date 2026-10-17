@@ -9,7 +9,7 @@ function ModuleTile({ feature }: { feature: Feature }) {
   const meta = moduleMeta[feature.key];
   const Icon = meta.icon;
   return (
-    <li className="group flex items-start gap-3.5 rounded-card border border-cova-border bg-cova-bg p-4 shadow-card transition duration-200 hover:-translate-y-1 hover:border-cova-primary/40 hover:shadow-glow">
+    <li className="group flex items-start gap-3.5 rounded-card border border-cova-border bg-cova-bg p-4 shadow-card transition-colors duration-200 hover:border-cova-primary/40 hover:shadow-hover">
       <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-btn ${meta.tint}`} aria-hidden="true">
         <Icon className="h-[18px] w-[18px]" />
       </span>
