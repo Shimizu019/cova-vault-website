@@ -6,7 +6,7 @@ function ThemeButton({ mode, cycle }: { mode: string; cycle: () => void }) {
       onClick={cycle}
       aria-label={`Theme: ${label}. Activate to change theme.`}
       title={`Theme: ${label}`}
-      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-btn text-cova-muted transition hover:bg-cova-elevated hover:text-cova-text"
+      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-btn text-cova-muted transition-colors hover:bg-cova-elevated hover:text-cova-text"
     >
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         {mode === 'light' ? (
