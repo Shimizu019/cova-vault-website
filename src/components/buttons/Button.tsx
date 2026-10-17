@@ -14,11 +14,11 @@ interface ButtonProps {
 }
 
 const base =
-  'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-btn font-semibold transition';
+  'inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-btn font-semibold transition-colors';
 const variants: Record<Variant, string> = {
-  primary: 'bg-cova-primary text-white hover:bg-cova-hover',
+  primary: 'bg-cova-primary text-white shadow-card hover:bg-cova-hover',
   secondary:
-    'border border-cova-border bg-cova-surface text-cova-text hover:border-cova-primary/50 hover:text-cova-accent',
+    'border border-cova-border bg-cova-surface text-cova-text hover:border-cova-primary/50 hover:bg-cova-elevated/50 hover:text-cova-accent',
   ghost: 'text-cova-muted hover:bg-cova-elevated hover:text-cova-text',
 };
 const sizes: Record<Size, string> = {
