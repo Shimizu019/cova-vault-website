@@ -1,222 +1,128 @@
-import {
-  ArrowDownRight,
-  BatteryFull,
-  CalendarDays,
-  Home,
-  KeyRound,
-  PiggyBank,
-  Receipt,
-  Settings,
-  ShieldCheck,
-  Signal,
-  StickyNote,
-  TrendingUp,
-  Wifi,
-} from 'lucide-react';
-import lockLogo from '../../assets/images/lockLogo.png';
+import { useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight, Images, X } from 'lucide-react';
 
-/**
- * Illustrative Cova Vault dashboard preview for the Android app, built with
- * CSS/SVG plus the official lock logo asset in the app header. The device is
- * a generic Android phone (punch-hole camera, gesture navigation) — never an
- * iPhone. Every amount mirrors the example values already used in WalletPanel
- * and every count is placeholder data: it is never a real screenshot and
- * never real user data.
- */
+const screens = {
+  savings: ['Savings', 'Set a savings goal or choose a preset such as an emergency fund.'],
+  credentials: ['Credentials', 'Search saved logins, filter by tag or create a credential.'],
+  notes: ['Notes', 'Search notes, view favorites or create a note.'],
+  calendar: ['Calendar', 'View task due dates on a monthly calendar.'],
+  schedule: ['Schedule', 'Review tasks for the selected week.'],
+  folders: ['Folders', 'Create a folder for credentials, notes and tasks.'],
+  favorites: ['Favorites', 'Search starred credentials and notes.'],
+  wallet: ['Wallet', 'Add a wallet to start managing your money.'],
+  'wallet-tracker': ['Wallet Tracker', 'Review spending by category and wallet without changing balances.'],
+};
 
-const credentials = [
-  { name: 'example.com', mark: 'E', tint: 'bg-sky-500/20 text-sky-300' },
-  { name: 'mail.example.com', mark: 'M', tint: 'bg-violet-500/20 text-violet-300' },
-  { name: 'shop.example.com', mark: 'S', tint: 'bg-amber-500/20 text-amber-300' },
-];
+export const androidScreenshotKeys = Object.keys(screens) as (keyof typeof screens)[];
 
-/** Quick-access tiles for the app's real dashboard modules (illustrative counts). */
-const modules = [
-  { label: 'Credentials', value: '12', icon: KeyRound, tint: 'text-[#6fb4ff]' },
-  { label: 'Notes', value: '8', icon: StickyNote, tint: 'text-[#8b5cf6]' },
-  { label: 'Tasks', value: '3', icon: CalendarDays, tint: 'text-[#7ee0ad]' },
-  { label: 'Savings', value: '62%', icon: PiggyBank, tint: 'text-[#f5b942]' },
-];
+export default function PhoneMockup({ initial }: { initial: string }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [index, setIndex] = useState(0);
+  const [browse, setBrowse] = useState(false);
+  const id = androidScreenshotKeys[index];
+  const [label, description] = screens[id];
+  const src = '/assets/images/screenshots/' + id + '.jpg';
+  const move = (offset: number) =>
+    setIndex((current) => (current + offset + androidScreenshotKeys.length) % androidScreenshotKeys.length);
 
-const navItems = [
-  { label: 'Dashboard', icon: Home, active: true },
-  { label: 'Credentials', icon: KeyRound, active: false },
-  { label: 'Notes', icon: StickyNote, active: false },
-  { label: 'PeraLog', icon: Receipt, active: false },
-  { label: 'Settings', icon: Settings, active: false },
-];
-
-function PhoneMockup() {
   return (
-    <figure className="relative mx-auto w-full max-w-[300px]" aria-label="Illustrative preview of the Cova Vault dashboard">
-      {/* Android phone frame */}
-      <div className="float-anim">
-        <div className="relative">
-          {/* Physical side buttons (volume rocker + power) on the right edge */}
-          <span
-            aria-hidden="true"
-            className="absolute -right-[3px] top-[92px] h-14 w-[3px] rounded-r-full bg-gradient-to-b from-[#2a3f58] to-[#152536]"
-          />
-          <span
-            aria-hidden="true"
-            className="absolute -right-[3px] top-[164px] h-8 w-[3px] rounded-r-full bg-gradient-to-b from-[#2a3f58] to-[#152536]"
-          />
-
-          {/* Frame: dark metal gradient with the brand gradient hairline and an inner highlight */}
-          <div className="gradient-border rounded-[2.6rem] bg-gradient-to-b from-[#16273b] via-[#0e1c2e] to-[#0a1524] p-[3px] shadow-float">
-            <div className="rounded-[2.35rem] bg-[#050b13] p-[7px]">
-              {/* Screen */}
-              <div className="relative overflow-hidden rounded-[2rem] bg-[#0a1524]">
-                {/* Punch-hole front camera — Android, not a notch or Dynamic Island */}
-                <span
-                  aria-hidden="true"
-                  className="absolute left-1/2 top-[9px] z-20 h-[9px] w-[9px] -translate-x-1/2 rounded-full bg-[#04080f] ring-1 ring-white/10"
-                />
-
-                {/* Status bar (Android layout: clock left, indicators right) */}
-                <div className="relative flex items-center justify-between px-5 pb-1 pt-[9px] text-[10px] font-semibold text-[#8fa6bf]">
-                  <span className="tabular-nums">9:41</span>
-                  <span className="flex items-center gap-1.5" aria-hidden="true">
-                    <Signal className="h-3 w-3" />
-                    <Wifi className="h-3 w-3" />
-                    <BatteryFull className="h-3.5 w-3.5" />
-                  </span>
-                </div>
-
-                {/* App header: identity + vault security status */}
-                <div className="flex items-center justify-between px-4 pb-3 pt-1.5">
-                  <span className="flex items-center gap-2">
-                    <img src={lockLogo} alt="" width={510} height={489} className="h-6 w-6 object-contain" />
-                    <span className="flex flex-col">
-                      <span className="text-[13px] font-bold leading-tight tracking-tight text-[#eaf2fb]">Cova Vault</span>
-                      <span className="text-[9px] font-medium leading-tight text-[#8fa6bf]">Personal vault</span>
-                    </span>
-                  </span>
-                  <span className="flex items-center gap-1 rounded-badge bg-[#35d07f]/10 px-2 py-1 text-[9px] font-semibold text-[#7ee0ad]">
-                    <ShieldCheck className="h-3 w-3" />
-                    Unlocked
-                  </span>
-                </div>
-
-                {/* Dashboard content */}
-                <div className="space-y-2.5 px-4 pb-3">
-                  {/* Wallet balance card */}
-                  <div className="gradient-border rounded-2xl bg-gradient-to-br from-[#16304c] to-[#12263a] p-3.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-medium text-[#93a9c2]">My Wallet (October)</span>
-                      <span className="rounded-badge bg-[#2f80ff]/15 px-1.5 py-0.5 text-[9px] font-semibold text-[#6fb4ff]">
-                        Balance
-                      </span>
-                    </div>
-                    <p className="mt-1 text-2xl font-bold tracking-tight text-[#f2f7fd]">₱2,050</p>
-                    <div className="mt-2.5 grid grid-cols-2 gap-2">
-                      <div className="rounded-lg bg-[#0d1b2a]/80 px-2.5 py-1.5">
-                        <p className="flex items-center gap-1 text-[9px] text-[#8fa6bf]">
-                          <TrendingUp className="h-2.5 w-2.5" />
-                          Income
-                        </p>
-                        <p className="mt-0.5 text-[11px] font-semibold text-[#7ee0ad]">₱2,500</p>
-                      </div>
-                      <div className="rounded-lg bg-[#0d1b2a]/80 px-2.5 py-1.5">
-                        <p className="flex items-center gap-1 text-[9px] text-[#8fa6bf]">
-                          <ArrowDownRight className="h-2.5 w-2.5" />
-                          Expenses
-                        </p>
-                        <p className="mt-0.5 text-[11px] font-semibold text-[#ff8b9b]">₱1,450</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Quick-access module tiles */}
-                  <div className="grid grid-cols-4 gap-2">
-                    {modules.map((module) => (
-                      <div
-                        key={module.label}
-                        className="rounded-xl border border-white/5 bg-[#12263a] px-2 py-2"
-                      >
-                        <module.icon className={`h-3.5 w-3.5 ${module.tint}`} />
-                        <p className="mt-1.5 text-[11px] font-bold leading-none text-[#eaf2fb]">{module.value}</p>
-                        <p className="mt-1 truncate text-[8px] font-medium leading-none text-[#8fa6bf]">
-                          {module.label}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Credentials list */}
-                  <div className="rounded-2xl border border-white/5 bg-[#12263a] p-3.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-semibold text-[#eaf2fb]">Credentials</span>
-                      <span className="text-[9px] text-[#8fa6bf]">3 saved</span>
-                    </div>
-                    <ul className="mt-2 space-y-1.5">
-                      {credentials.map((entry) => (
-                        <li key={entry.name} className="flex items-center gap-2.5 rounded-lg bg-[#0d1b2a] px-2.5 py-1.5">
-                          <span
-                            className={`grid h-5 w-5 shrink-0 place-items-center rounded-md text-[9px] font-bold ${entry.tint}`}
-                          >
-                            {entry.mark}
-                          </span>
-                          <span className="min-w-0 flex-1 truncate text-[10px] font-medium text-[#dbe7f4]">{entry.name}</span>
-                          <span className="text-[10px] tracking-[0.15em] text-[#7d93ab]" aria-hidden="true">
-                            ••••••••
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-
-                {/* Bottom navigation (Material-style: active pill behind the icon) */}
-                <div
-                  className="flex items-center justify-around border-t border-white/5 bg-[#0d1b2a]/95 px-2 pb-1 pt-2"
-                  aria-hidden="true"
+    <>
+      <button
+        className="btn btn-secondary"
+        onClick={() => {
+          const match = androidScreenshotKeys.findIndex((image) => image === initial);
+          setBrowse(match < 0);
+          setIndex(Math.max(0, match));
+          dialog.current?.showModal();
+        }}
+      >
+        <Images aria-hidden="true" className="h-4 w-4" />
+        Android screenshots
+      </button>
+      <dialog
+        ref={dialog}
+        aria-label="Android screenshots"
+        className="m-auto w-[min(95vw,25rem)] rounded-panel border border-cova-border bg-cova-surface p-3 text-cova-text shadow-dialog backdrop:bg-black/75"
+        onKeyDown={(event) => {
+          if (browse) return;
+          if (event.key === 'ArrowRight') move(1);
+          if (event.key === 'ArrowLeft') move(-1);
+        }}
+      >
+        <div className="mb-2 flex items-center justify-between pl-2">
+          <h3 className="font-semibold">Cova Vault on Android</h3>
+          <button
+            aria-label="Close screenshots"
+            className="icon-btn min-h-11 min-w-11"
+            onClick={() => dialog.current?.close()}
+          >
+            <X />
+          </button>
+        </div>
+        {browse ? (
+          <div className="p-2">
+            <p className="mb-3 text-sm text-cova-muted">
+              Choose an original Android screenshot or open the selected feature in the interactive preview.
+            </p>
+            <a className="btn-primary mb-3 w-full" href={'/demo?module=' + initial + '&view=phone'}>
+              Open Android preview
+            </a>
+            <div className="grid grid-cols-2 gap-2">
+              {androidScreenshotKeys.map((key, i) => (
+                <button
+                  key={key}
+                  className="btn-secondary"
+                  onClick={() => {
+                    setIndex(i);
+                    setBrowse(false);
+                  }}
                 >
-                  {navItems.map((item) => (
-                    <span key={item.label} className="flex flex-col items-center gap-1">
-                      <span
-                        className={`grid h-6 w-11 place-items-center rounded-full transition-colors ${
-                          item.active ? 'bg-[#2f80ff]/15 text-[#6fb4ff]' : 'text-[#5f748c]'
-                        }`}
-                      >
-                        <item.icon className="h-3.5 w-3.5" />
-                      </span>
-                      <span
-                        className={`text-[8px] font-medium ${item.active ? 'text-[#6fb4ff]' : 'text-[#5f748c]'}`}
-                      >
-                        {item.label}
-                      </span>
-                    </span>
-                  ))}
-                </div>
-
-                {/* Android gesture navigation indicator */}
-                <div className="flex justify-center bg-[#0d1b2a]/95 pb-2" aria-hidden="true">
-                  <span className="h-[3px] w-24 rounded-full bg-white/20" />
-                </div>
-              </div>
+                  {screens[key][0]}
+                </button>
+              ))}
             </div>
           </div>
-        </div>
-      </div>
-
-      {/* Overlapping PeraLog budget card — hangs off the bottom-left corner so it never orphans text rows */}
-      <div className="float-anim-slow absolute -left-4 bottom-3 w-40 rounded-card border border-white/10 bg-[#0f2035] p-4 shadow-float sm:-left-10 sm:bottom-4 sm:w-44">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-[10px] font-semibold text-[#93a9c2]">PeraLog · Budget</span>
-          <span className="text-[9px] text-[#7d93ab]">Food</span>
-        </div>
-        <p className="mt-1.5 text-xs font-semibold text-[#eaf2fb]">₱800 of ₱1,000 spent</p>
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#0a1524]">
-          <div className="progress-fill h-full w-4/5 rounded-full bg-gradient-to-r from-[#2f80ff] to-[#8b5cf6]" />
-        </div>
-      </div>
-
-      <figcaption className="mt-5 text-center text-xs leading-relaxed text-cova-faint">
-        Illustrative UI preview — not a real screenshot.
-      </figcaption>
-    </figure>
+        ) : (
+          <figure>
+            <a
+              href={src}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={'Open full-size Android screenshot of ' + label + ' in a new tab'}
+              className="mx-auto block w-fit"
+            >
+              <img
+                key={src}
+                src={src}
+                alt={description}
+                width={1264}
+                height={2736}
+                loading="lazy"
+                className="preview-in block h-auto max-h-[68dvh] w-auto max-w-full rounded-card"
+              />
+            </a>
+            <figcaption className="mt-3 flex items-center justify-between">
+              <button
+                className="icon-btn min-h-11 min-w-11"
+                aria-label="Previous screenshot"
+                onClick={() => move(-1)}
+              >
+                <ChevronLeft aria-hidden="true" />
+              </button>
+              <span className="text-center text-sm font-medium" aria-live="polite" aria-atomic="true">
+                {label} · {index + 1} of {androidScreenshotKeys.length}
+              </span>
+              <button
+                className="icon-btn min-h-11 min-w-11"
+                aria-label="Next screenshot"
+                onClick={() => move(1)}
+              >
+                <ChevronRight aria-hidden="true" />
+              </button>
+            </figcaption>
+          </figure>
+        )}
+      </dialog>
+    </>
   );
 }
-
-export default PhoneMockup;
