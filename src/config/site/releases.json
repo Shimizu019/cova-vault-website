@@ -1,0 +1,241 @@
+[
+  {
+    "tag": "v0.2.1-beta",
+    "version": "0.2.1-beta",
+    "publishedAt": "2026-12-13T13:54:53Z",
+    "stable": false,
+    "prerelease": true,
+    "title": "Cova v0.2.1-beta",
+    "notes": "Welcome to Cova Vault v0.2.1-beta\nThis is a beta testing release of Cova Vault: a secure, all-in-one personal vault app for passwords, notes, tasks, finances, savings goals, and more.\n\nThis beta build is being shared to test features and find remaining issues. Some features may still change.\n\nWhat is Cova Vault?\nCova Vault is a privacy-focused personal vault application. It runs locally on your device with no cloud sync required.\n\nMain Features\n- Credentials: store and manage passwords securely\n- Notes: keep quick notes, ideas, and references\n- Tasks: track to-dos and schedules\n- PeraLog (Finance): track income, expenses, budgets, and balance\n- Savings: set savings goals and monitor progress\n- Folders: organize everything with easy navigation\n- Favorites: quick access to most-used items\n- Calendar and Schedule: keep track of dates and deadlines\n- Password Generator: create strong, secure passwords\n- Activity Log: see everything happening in your vault\n- Mobile-Ready: works on phones and tablets\n\nWhat is New in v0.2.1-beta\nBug fixes and improvements\n\nPersistence verification\nThe five-store regression passes with real stores and encryption across separate Node processes using mock Capacitor Preferences. Android native storage and the installed APK force-close test have NOT yet been verified on a real device.\n\nBeta Notice\nThis is a beta release. Please report any issues you find.",
+    "highlights": [
+      "Bug fixes and improvements",
+      "Storage after a forced app close still needs testing on a physical Android device."
+    ],
+    "downloads": 5,
+    "apkName": "app-CovaVault-v0.2.1-beta.apk",
+    "apkUrl": "https://github.com/Shimizu019/cova-vault/releases/download/v0.2.1-beta/app-CovaVault-v0.2.1-beta.apk",
+    "githubReleaseUrl": "https://github.com/Shimizu019/cova-vault/releases/tag/v0.2.1-beta",
+    "apkSize": "7.1 MB",
+    "checksum": "b415db10b4d798ddcd0858b65436e7d34b39baae059f4b98645819d8c1fda449"
+  },
+  {
+    "tag": "v0.2.0-beta",
+    "version": "0.2.0-beta",
+    "publishedAt": "2026-10-01T10:40:50Z",
+    "stable": false,
+    "prerelease": false,
+    "title": "Cova v0.2.0-beta",
+    "notes": "Welcome to Cova Vault v0.2.0-beta\r\nThis is a beta testing release of Cova Vault: a secure, all-in-one personal vault app for passwords, notes, tasks, finances, savings goals, and more.\r\n\r\nThis beta build is being shared to test features and find remaining issues. Some features may still change.\r\n\r\nWhat is Cova Vault?\r\nCova Vault is a privacy-focused personal vault application. It runs locally on your device with no cloud sync required.\r\n\r\nMain Features\r\n- Credentials: store and manage passwords securely\r\n- Notes: keep quick notes, ideas, and references\r\n- Tasks: track to-dos and schedules\r\n- PeraLog (Finance): track income, expenses, budgets, and balance\r\n- Savings: set savings goals and monitor progress\r\n- Folders: organize everything with easy navigation\r\n- Favorites: quick access to most-used items\r\n- Calendar and Schedule: keep track of dates and deadlines\r\n- Password Generator: create strong, secure passwords\r\n- Activity Log: see everything happening in your vault\r\n- Mobile-Ready: works on phones and tablets\r\n\r\nWhat is New in v0.2.0-beta\r\nBug fixes and improvements\r\n\r\nPersistence verification\r\nThe five-store regression passes with real stores and encryption across separate Node processes using mock Capacitor Preferences. Android native storage and the installed APK force-close test have NOT yet been verified on a real device.\r\n\r\nBeta Notice\r\nThis is a beta release. Please report any issues you find.",
+    "highlights": [
+      "Bug fixes and improvements",
+      "Storage after a forced app close still needs testing on a physical Android device."
+    ],
+    "downloads": 4,
+    "apkName": "app-CovaVault-v0.2.0-beta.apk",
+    "apkUrl": "https://github.com/Shimizu019/cova-vault/releases/download/v0.2.0-beta/app-CovaVault-v0.2.0-beta.apk",
+    "githubReleaseUrl": "https://github.com/Shimizu019/cova-vault/releases/tag/v0.2.0-beta",
+    "apkSize": "6.9 MB",
+    "checksum": "b3b38f5cd7dd5d2578a28075963d4fec1ab838358c7afa9a9efbbe01251b6b7a"
+  },
+  {
+    "tag": "v0.1.9-beta.2",
+    "version": "0.1.9-beta.2",
+    "publishedAt": "2026-09-26T01:01:57Z",
+    "stable": false,
+    "prerelease": false,
+    "title": "Cova v0.1.9-beta.2",
+    "notes": "Welcome to the latest beta of **Cova Vault**, a privacy-focused personal vault for credentials, notes, tasks, finances, savings, and more.\r\n\r\n## What's New\r\n\r\n### PeraLog Multi-Wallet\r\n\r\nPeraLog now supports multiple wallets so you can manage your money separately while still seeing your **total balance**.\r\n\r\nSupported wallets:\r\n\r\n* Cash\r\n* GCash\r\n* Maya\r\n* Custom Digital wallets\r\n\r\nYou can now:\r\n\r\n* Add and manage wallets\r\n* Track income and expenses per wallet\r\n* Transfer money between wallets\r\n* View individual wallet balances\r\n* See your overall total balance\r\n\r\n**Transfers only move money between wallets and do not affect your total balance.**\r\n\r\n### Persistence Improvements\r\n\r\nWallets and transactions are designed to remain saved after closing and reopening the app.\r\n\r\n## Beta Testing\r\n\r\nPlease test:\r\n\r\n* Wallet creation and editing\r\n* Income and expenses\r\n* Transfers\r\n* Balance calculations\r\n* Data persistence\r\n* Phone and tablet layouts\r\n\r\n## Beta Notice\r\n\r\nThis is a **debug-signed beta build for testing**. Features and UI may still change as development continues.\r\n\r\nThank you for helping test Cova Vault.",
+    "highlights": [
+      "PeraLog Multi-Wallet"
+    ],
+    "downloads": 1,
+    "apkName": "app-CovaVault-v0.1.9-beta.2.apk",
+    "apkUrl": "https://github.com/Shimizu019/cova-vault/releases/download/v0.1.9-beta.2/app-CovaVault-v0.1.9-beta.2.apk",
+    "githubReleaseUrl": "https://github.com/Shimizu019/cova-vault/releases/tag/v0.1.9-beta.2",
+    "apkSize": "6.9 MB",
+    "checksum": "4c533284b6871040792e5c9cba0d9cc82927fe4b1a4a89f663a4c8d15cee77e6"
+  },
+  {
+    "tag": "v0.1.1",
+    "version": "0.1.1",
+    "publishedAt": "2026-09-24T03:20:45Z",
+    "stable": true,
+    "prerelease": false,
+    "title": "Cova v0.1.1",
+    "notes": "Cova Vault v0.1.1: Official Release\nA secure, all-in-one personal vault app for passwords, notes, tasks, finances, savings goals, and more.\n\nAfter several beta iterations, Cova Vault is now ready for everyday use. Thank you to everyone who tested the beta builds.\n\nWhat is Cova Vault?\nCova Vault is a privacy-focused personal vault application. It runs locally on your device with no cloud sync required.\n\nMain Features\n- Credentials: store and manage passwords securely\n- Notes: keep quick notes, ideas, and references\n- Tasks: track to-dos and schedules\n- PeraLog (Finance): track income, expenses, budgets, and balance\n- Savings: set savings goals and monitor progress\n- Folders: organize everything with easy navigation\n- Favorites: quick access to most-used items\n- Calendar and Schedule: keep track of dates and deadlines\n- Password Generator: create strong, secure passwords\n- Activity Log: see everything happening in your vault\n- Mobile-Ready: works on phones and tablets\n\nWhat is New in v0.1.1\nAccount/Profile: explicit Save Changes flow (no more auto-save while editing)\n- Name, Display Name, Email, and Profile Picture now edit a temporary draft instead of updating the saved account on every keystroke\n- Added a Save Changes button; the saved account only updates after the user clicks it\n- The button is disabled and shows \"No Changes\" when there are no unsaved edits\n- Avatar selection now stages into the draft and commits together with the other fields on save\n- Master-password change flow is unchanged and stays separate\n\nDownloads\n- cova-vault.zip: web build (host it on any static server)\n- app-CovaVault-v0.1.1.apk: Android app\n\nThank you for using Cova Vault! Please report any issues you find.",
+    "highlights": [
+      "Account/Profile: explicit Save Changes flow (no more auto-save while editing)",
+      "Name, Display Name, Email, and Profile Picture now edit a temporary draft instead of updating the saved account on every keystroke",
+      "Added a Save Changes button; the saved account only updates after the user clicks it",
+      "The button is disabled and shows \"No Changes\" when there are no unsaved edits"
+    ],
+    "downloads": 3,
+    "apkName": "app-CovaVault-v0.1.1.apk",
+    "apkUrl": "https://github.com/Shimizu019/cova-vault/releases/download/v0.1.1/app-CovaVault-v0.1.1.apk",
+    "githubReleaseUrl": "https://github.com/Shimizu019/cova-vault/releases/tag/v0.1.1",
+    "apkSize": "6.9 MB",
+    "checksum": "55ddaff55c2f7eac0d57b4d5aecee7528d5e2755a449f1c11951ee2294cf2ef3"
+  },
+  {
+    "tag": "v0.1.0",
+    "version": "0.1.0",
+    "publishedAt": "2026-09-19T11:58:44Z",
+    "stable": true,
+    "prerelease": false,
+    "title": "Cova v0.1.0",
+    "notes": "🎉 Cova Vault v0.1.0 — Official Release\nThe first stable, official release of Cova Vault — a secure, all-in-one personal vault app where you can keep your passwords, notes, tasks, finances, savings goals, and more in one organized place.\n\nAfter several beta iterations, Cova Vault is now ready for everyday use. Thank you to everyone who tested the beta builds and shared feedback!\n\n📌 What is Cova Vault?\nCova Vault is a privacy-focused personal vault application designed to help you organize your daily life securely. It runs locally on your device with no cloud sync required, keeping your data in your own hands.\n\n✨ Main Features\n🔐 Credentials — Store and manage your passwords securely\n📝 Notes — Keep quick notes, ideas, and references\n✅ Tasks — Track your to-dos and schedules\n💰 PeraLog (Finance) — Track income, expenses, budgets, and balance\n🎯 Savings — Set savings goals and monitor your progress\n📁 Folders — Organize everything with easy navigation\n⭐ Favorites — Quick access to your most-used items\n📅 Calendar & Schedule — Keep track of dates and deadlines\n🔑 Password Generator — Create strong, secure passwords\n📊 Activity Log — See everything happening in your vault\n📱 Mobile-Ready — Works great on phones and tablets\n\n🔧 What's New in v0.1.0\nPeraLog: category-specific Add Expense form\n- Category is now the first field when adding an Expense transaction\n- Description examples adapt to the selected category (Food: Burger, Fried Chicken, Rice, Coffee; Transportation: Jeep, Tricycle, Bus, Taxi, UV Express, Motorcycle; plus examples for every other expense category)\n- Amount label is now category-specific: Price Food, Price Transportation, Price School, and so on\n- Cash Given, Date, Time, Note, balance calculations, history, and the Income form are unchanged\n- First stable, official release of Cova Vault\n📥 Downloads\ncova-vault.zip — Web build (host it on any static server)\napp-CovaVault-v0.1.0.apk — Android app\n\n🙏 Thank you for using Cova Vault! Please report any issues you find so we can keep improving the app.",
+    "highlights": [
+      "View release notes on GitHub."
+    ],
+    "downloads": 5,
+    "apkName": "app-CovaVault-v0.1.0.apk",
+    "apkUrl": "https://github.com/Shimizu019/cova-vault/releases/download/v0.1.0/app-CovaVault-v0.1.0.apk",
+    "githubReleaseUrl": "https://github.com/Shimizu019/cova-vault/releases/tag/v0.1.0",
+    "apkSize": "6.9 MB",
+    "checksum": "563e28ec60258b773b245e9b13d59430570fec57c69730f2eab3b84eb077c49b"
+  },
+  {
+    "tag": "v0.1.9-beta",
+    "version": "0.1.9-beta",
+    "publishedAt": "2026-09-17T09:56:57Z",
+    "stable": false,
+    "prerelease": false,
+    "title": "v0.1.9",
+    "notes": "🚀 Welcome to Cova Vault v0.1.9\nThis is a stable release of Cova Vault — a secure, all-in-one personal vault app where you can keep your passwords, notes, tasks, finances, savings goals, and more in one organized place.\n\nPromoted from the tested v0.1.9-beta build. The APK and web downloads are unchanged.\n\n📌 What is Cova Vault?\nCova Vault is a privacy-focused personal vault application designed to help you organize your daily life securely. It runs locally on your device with no cloud sync required, keeping your data in your own hands.\n\n✨ Main Features\n🔐 Credentials — Store and manage your passwords securely\n📝 Notes — Keep quick notes, ideas, and references\n✅ Tasks — Track your to-dos and schedules\n💰 PeraLog (Finance) — Track income, expenses, budgets, and balance\n🎯 Savings — Set savings goals and monitor your progress\n📁 Folders — Organize everything with easy navigation\n⭐ Favorites — Quick access to your most-used items\n📅 Calendar & Schedule — Keep track of dates and deadlines\n🔑 Password Generator — Create strong, secure passwords\n📊 Activity Log — See everything happening in your vault\n📱 Mobile-Ready — Works great on phones and tablets\n\n🔧 What's New in v0.1.9\nBug fixes and improvements\n⚠️ Persistence verification\nThe five-store regression passes with real stores and encryption across separate Node processes using mock Capacitor Preferences. Hydration preserves the saved blobs. The user has now confirmed that persistence is working on their Android device. This is user-reported device verification, not an independently executed device test by the coding agent. Back up important data before testing; previously overwritten records may not be recoverable.\n\nRelease status: stable, promoted following the user's device-test confirmation. The existing v0.1.9-beta tag is retained to preserve the tested build and download links.",
+    "highlights": [
+      "View release notes on GitHub."
+    ],
+    "downloads": 3,
+    "apkName": "app-CovaVault-v0.1.9-beta.apk",
+    "apkUrl": "https://github.com/Shimizu019/cova-vault/releases/download/v0.1.9-beta/app-CovaVault-v0.1.9-beta.apk",
+    "githubReleaseUrl": "https://github.com/Shimizu019/cova-vault/releases/tag/v0.1.9-beta",
+    "apkSize": "6.9 MB",
+    "checksum": "2b64e5af1b06180e4c15ffa934d449214a4d9f07240b5115d0f2cf2def67b0d0"
+  },
+  {
+    "tag": "v0.1.8-beta",
+    "version": "0.1.8-beta",
+    "publishedAt": "2026-09-17T01:01:03Z",
+    "stable": false,
+    "prerelease": false,
+    "title": "v0.1.8-beta",
+    "notes": "🚀 Welcome to Cova Vault v0.1.8-beta\nThis is a beta testing release of Cova Vault — a secure, all-in-one personal vault app where you can keep your passwords, notes, tasks, finances, savings goals, and more in one organized place.\n\nThis beta build is being shared to test the app's features, check that everything is working smoothly, and discover any issues that still need to be fixed. Some features may still change or have bugs, and your feedback is very welcome!\n\n📌 What is Cova Vault?\nCova Vault is a privacy-focused personal vault application designed to help you organize your daily life securely. It runs locally on your device with no cloud sync required, keeping your data in your own hands.\n\n✨ Main Features\n🔐 Credentials — Store and manage your passwords securely\n📝 Notes — Keep quick notes, ideas, and references\n✅ Tasks — Track your to-dos and schedules\n💰 PeraLog (Finance) — Track income, expenses, budgets, and balance\n🎯 Savings — Set savings goals and monitor your progress\n📁 Folders — Organize everything with easy navigation\n⭐ Favorites — Quick access to your most-used items\n📅 Calendar & Schedule — Keep track of dates and deadlines\n🔑 Password Generator — Create strong, secure passwords\n📊 Activity Log — See everything happening in your vault\n📱 Mobile-Ready — Works great on phones and tablets\n\n🔧 What's New in v0.1.8-beta\nPersistence diagnostics: verify the save → logout → restart → unlock lifecycle on-device\n- New Settings → Diagnostics section and standalone /diagnostics page reachable from the Lock screen\n- 3-phase probe: Phase 1 writes sample data + logs out, Phase 2 verifies native storage after force-close (before unlock), Phase 3 verifies rehydration after unlock\n- Stage-by-stage pass/fail for: native write, Preferences.read, decrypt, store rehydrate, UI display — with no secrets logged\n- Raw Capacitor Preferences inspection table with presence/size/hash per storage key\n- Build identity stamping: every APK/footer now shows version, build number, commit SHA, and build time\n- APK versionCode/versionName now stamped from the release tag in CI\n- Fixed mojibake characters in Wallet (₱ peso sign, · separator)\n⚠️ Beta Notice\nThis is a beta release, so some features may not be fully finished yet. You may experience bugs, missing features, or changes in future updates. Please report any issues you find so we can make Cova Vault better!",
+    "highlights": [
+      "View release notes on GitHub."
+    ],
+    "downloads": 3,
+    "apkName": "app-CovaVault-v0.1.8-beta.apk",
+    "apkUrl": "https://github.com/Shimizu019/cova-vault/releases/download/v0.1.8-beta/app-CovaVault-v0.1.8-beta.apk",
+    "githubReleaseUrl": "https://github.com/Shimizu019/cova-vault/releases/tag/v0.1.8-beta",
+    "apkSize": "6.9 MB",
+    "checksum": "fc80dab7667d5a6fc2d091108be300bf4ec3f95d63e0b587d1cbae1d9cd98e86"
+  },
+  {
+    "tag": "v0.1.7-beta",
+    "version": "0.1.7-beta",
+    "publishedAt": "2026-09-16T12:28:18Z",
+    "stable": false,
+    "prerelease": false,
+    "title": "v0.1.7-beta",
+    "notes": "🚀 Welcome to Cova Vault v0.1.7-beta\nThis is a beta testing release of Cova Vault — a secure, all-in-one personal vault app where you can keep your passwords, notes, tasks, finances, savings goals, and more in one organized place.\n\nThis beta build is being shared to test the app's features, check that everything is working smoothly, and discover any issues that still need to be fixed. Some features may still change or have bugs, and your feedback is very welcome!\n\n📌 What is Cova Vault?\nCova Vault is a privacy-focused personal vault application designed to help you organize your daily life securely. It runs locally on your device with no cloud sync required, keeping your data in your own hands.\n\n✨ Main Features\n🔐 Credentials — Store and manage your passwords securely\n📝 Notes — Keep quick notes, ideas, and references\n✅ Tasks — Track your to-dos and schedules\n💰 PeraLog (Finance) — Track income, expenses, budgets, and balance\n🎯 Savings — Set savings goals and monitor your progress\n📁 Folders — Organize everything with easy navigation\n⭐ Favorites — Quick access to your most-used items\n📅 Calendar & Schedule — Keep track of dates and deadlines\n🔑 Password Generator — Create strong, secure passwords\n📊 Activity Log — See everything happening in your vault\n📱 Mobile-Ready — Works great on phones and tablets\n\n🔧 What's New in v0.1.7-beta\n${CHANGELOG}\n⚠️ Beta Notice\nThis is a beta release, so some features may not be fully finished yet. You may experience bugs, missing features, or changes in future updates. Please report any issues you find so we can make Cova Vault better!",
+    "highlights": [
+      "View release notes on GitHub."
+    ],
+    "downloads": 4,
+    "apkName": "app-CovaVault-v0.1.7-beta.apk",
+    "apkUrl": "https://github.com/Shimizu019/cova-vault/releases/download/v0.1.7-beta/app-CovaVault-v0.1.7-beta.apk",
+    "githubReleaseUrl": "https://github.com/Shimizu019/cova-vault/releases/tag/v0.1.7-beta",
+    "apkSize": "6.9 MB",
+    "checksum": "a363dbda2e337a4b9c02b793bb1524cb8ccca1503a3b7e9168828eab5c429eb4"
+  },
+  {
+    "tag": "v0.1.6-beta",
+    "version": "0.1.6-beta",
+    "publishedAt": "2026-09-16T11:55:02Z",
+    "stable": false,
+    "prerelease": false,
+    "title": "v0.1.6-beta",
+    "notes": "🚀 Welcome to Cova Vault v0.1.6-beta\nThis is a beta testing release of Cova Vault — a secure, all-in-one personal vault app where you can keep your passwords, notes, tasks, finances, savings goals, and more in one organized place.\n\nThis beta build is being shared to test the app's features, check that everything is working smoothly, and discover any issues that still need to be fixed. Some features may still change or have bugs, and your feedback is very welcome!\n\n📌 What is Cova Vault?\nCova Vault is a privacy-focused personal vault application designed to help you organize your daily life securely. It runs locally on your device with no cloud sync required, keeping your data in your own hands.\n\n✨ Main Features\n🔐 Credentials — Store and manage your passwords securely\n📝 Notes — Keep quick notes, ideas, and references\n✅ Tasks — Track your to-dos and schedules\n💰 PeraLog (Finance) — Track income, expenses, budgets, and balance\n🎯 Savings — Set savings goals and monitor your progress\n📁 Folders — Organize everything with easy navigation\n⭐ Favorites — Quick access to your most-used items\n📅 Calendar & Schedule — Keep track of dates and deadlines\n🔑 Password Generator — Create strong, secure passwords\n📊 Activity Log — See everything happening in your vault\n📱 Mobile-Ready — Works great on phones and tablets\n\n🔧 What's New in v0.1.6-beta\n${CHANGELOG}\n⚠️ Beta Notice\nThis is a beta release, so some features may not be fully finished yet. You may experience bugs, missing features, or changes in future updates. Please report any issues you find so we can make Cova Vault better!",
+    "highlights": [
+      "View release notes on GitHub."
+    ],
+    "downloads": 2,
+    "apkName": "app-CovaVault-v0.1.6-beta.apk",
+    "apkUrl": "https://github.com/Shimizu019/cova-vault/releases/download/v0.1.6-beta/app-CovaVault-v0.1.6-beta.apk",
+    "githubReleaseUrl": "https://github.com/Shimizu019/cova-vault/releases/tag/v0.1.6-beta",
+    "apkSize": "6.9 MB",
+    "checksum": "9710778da7a3e74b3ee4082a46669d7f65569aebef035d611317e7481cdf6000"
+  },
+  {
+    "tag": "v0.1.5-beta",
+    "version": "0.1.5-beta",
+    "publishedAt": "2026-09-16T10:56:01Z",
+    "stable": false,
+    "prerelease": false,
+    "title": "v0.1.5-beta",
+    "notes": "🚀 Welcome to Cova Vault v0.1.5-beta\nThis is a beta testing release of Cova Vault — a secure, all-in-one personal vault app where you can keep your passwords, notes, tasks, finances, savings goals, and more in one organized place.\n\nThis beta build is being shared to test the app's features, check that everything is working smoothly, and discover any issues that still need to be fixed. Some features may still change or have bugs, and your feedback is very welcome!\n\n📌 What is Cova Vault?\nCova Vault is a privacy-focused personal vault application designed to help you organize your daily life securely. It runs locally on your device with no cloud sync required, keeping your data in your own hands.\n\n✨ Main Features\n🔐 Credentials — Store and manage your passwords securely\n📝 Notes — Keep quick notes, ideas, and references\n✅ Tasks — Track your to-dos and schedules\n💰 PeraLog (Finance) — Track income, expenses, budgets, and balance\n🎯 Savings — Set savings goals and monitor your progress\n📁 Folders — Organize everything with easy navigation\n⭐ Favorites — Quick access to your most-used items\n📅 Calendar & Schedule — Keep track of dates and deadlines\n🔑 Password Generator — Create strong, secure passwords\n📊 Activity Log — See everything happening in your vault\n📱 Mobile-Ready — Works great on phones and tablets\n\n🔧 What's New in v0.1.5-beta\n${CHANGELOG}\n⚠️ Beta Notice\nThis is a beta release, so some features may not be fully finished yet. You may experience bugs, missing features, or changes in future updates. Please report any issues you find so we can make Cova Vault better!",
+    "highlights": [
+      "View release notes on GitHub."
+    ],
+    "downloads": 2,
+    "apkName": "app-CovaVault-v0.1.5-beta.apk",
+    "apkUrl": "https://github.com/Shimizu019/cova-vault/releases/download/v0.1.5-beta/app-CovaVault-v0.1.5-beta.apk",
+    "githubReleaseUrl": "https://github.com/Shimizu019/cova-vault/releases/tag/v0.1.5-beta",
+    "apkSize": "6.9 MB",
+    "checksum": "f5da1cbd3b2c91a3d3117b4eec25012a4bd6ba9a581604f25f8848e8a7a134f3"
+  },
+  {
+    "tag": "v0.1.3-beta",
+    "version": "0.1.3-beta",
+    "publishedAt": "2026-09-16T08:15:22Z",
+    "stable": false,
+    "prerelease": false,
+    "title": "v0.1.3-beta",
+    "notes": "🚀 Welcome to Cova Vault v0.1.3-beta\r\nThis is a beta testing release of Cova Vault — a secure, all-in-one personal vault app where you can keep your passwords, notes, tasks, finances, savings goals, and more in one organized place.\r\n\r\nThis beta build is being shared to test the app's features, check that everything is working smoothly, and discover any issues that still need to be fixed. Some features may still change or have bugs, and your feedback is very welcome!\r\n\r\n📌 What is Cova Vault?\r\nCova Vault is a privacy-focused personal vault application designed to help you organize your daily life securely. It runs locally on your device with no cloud sync required, keeping your data in your own hands.\r\n\r\n✨ Main Features\r\n🔐 Credentials — Store and manage your passwords securely\r\n📝 Notes — Keep quick notes, ideas, and references\r\n✅ Tasks — Track your to-dos and schedules\r\n💰 PeraLog (Finance) — Track income, expenses, budgets, and balance\r\n🎯 Savings — Set savings goals and monitor your progress\r\n📁 Folders — Organize everything with easy navigation\r\n⭐ Favorites — Quick access to your most-used items\r\n📅 Calendar & Schedule — Keep track of dates and deadlines\r\n🔑 Password Generator — Create strong, secure passwords\r\n📊 Activity Log — See everything happening in your vault\r\n📱 Mobile-Ready — Works great on phones and tablets\r\n\r\n🔧 What's New in v0.1.3-beta\r\nFixed critical persistence bugs causing data loss on app restart:\r\n- Fire-and-forget writes in native storage (Preferences.set/remove now awaited)\r\n- Missing await in vaultStorage.setItem, getOrCreateVaultSalt, setVaultSalt, reencryptVault\r\n- Added comprehensive debug logging across storage, vaultStorage, encryptedPersist, and Lock rehydration\r\n- Manual rehydrateStores() after vault unlock with detailed per-store logging\r\n- Fixed store initialization timing: initStorage() now runs before any store imports via dynamic import\r\n\r\n⚠️ Beta Notice\r\nThis is a beta release, so some features may not be fully finished yet. You may experience bugs, missing features, or changes in future updates. Please report any issues you find so we can make Cova Vault better!",
+    "highlights": [
+      "View release notes on GitHub."
+    ],
+    "downloads": 3,
+    "apkName": "app-CovaVault-v0.1.3-beta.apk",
+    "apkUrl": "https://github.com/Shimizu019/cova-vault/releases/download/v0.1.3-beta/app-CovaVault-v0.1.3-beta.apk",
+    "githubReleaseUrl": "https://github.com/Shimizu019/cova-vault/releases/tag/v0.1.3-beta",
+    "apkSize": "6.9 MB",
+    "checksum": "fa3b80c7f51d6e077ccd348fe84c6851c2ad646874be5ae6cc4e910aff75102e"
+  },
+  {
+    "tag": "v0.1.2-beta",
+    "version": "0.1.2-beta",
+    "publishedAt": "2026-09-16T06:56:59Z",
+    "stable": false,
+    "prerelease": false,
+    "title": "v0.1.2-beta",
+    "notes": "**Full Changelog**: https://github.com/Shimizu019/cova-vault/compare/v0.1.1-beta...v0.1.2-beta",
+    "highlights": [
+      "View release notes on GitHub."
+    ],
+    "downloads": 4,
+    "apkName": "app-CovaVault-v0.1.2-beta.apk",
+    "apkUrl": "https://github.com/Shimizu019/cova-vault/releases/download/v0.1.2-beta/app-CovaVault-v0.1.2-beta.apk",
+    "githubReleaseUrl": "https://github.com/Shimizu019/cova-vault/releases/tag/v0.1.2-beta",
+    "apkSize": "6.9 MB",
+    "checksum": "5045a502f9660052086dd107532e88bf7eceb55000ab9b663db5d6f528536a36"
+  },
+  {
+    "tag": "v0.1.1-beta",
+    "version": "0.1.1-beta",
+    "publishedAt": "2026-09-13T11:10:56Z",
+    "stable": false,
+    "prerelease": false,
+    "title": "v0.1.1-beta",
+    "notes": "## 🚀 Welcome to Cova Vault v0.1.1-beta\r\n\r\nThis is a **beta testing release** of **Cova Vault** — a secure, all-in-one personal vault app where you can keep your passwords, notes, tasks, finances, savings goals, and more in one organized place.\r\n\r\nThis beta build is being shared to test the app's features, check that everything is working smoothly, and discover any issues that still need to be fixed. Some features may still change or have bugs, and your feedback is very welcome!\r\n\r\n### 📌 What is Cova Vault?\r\n\r\nCova Vault is a privacy-focused personal vault application designed to help you organize your daily life securely. It runs locally on your device with **no cloud sync required**, keeping your data in your own hands.\r\n\r\n### ✨ Main Features\r\n\r\n- 🔐 **Credentials** — Store and manage your passwords securely\r\n- 📝 **Notes** — Keep quick notes, ideas, and references\r\n- ✅ **Tasks** — Track your to-dos and schedules\r\n- 💰 **PeraLog (Finance)** — Track income, expenses, budgets, and balance\r\n- 🎯 **Savings** — Set savings goals and monitor your progress\r\n- 📁 **Folders** — Organize everything with easy navigation\r\n- ⭐ **Favorites** — Quick access to your most-used items\r\n- 📅 **Calendar & Schedule** — Keep track of dates and deadlines\r\n- 🔑 **Password Generator** — Create strong, secure passwords\r\n- 📊 **Activity Log** — See everything happening in your vault\r\n- 📱 **Mobile-Ready** — Works great on phones and tablets\r\n\r\n### 🔧 What's New in v0.1.1-beta\r\n\r\n- Fixed mobile storage initialization to prevent crashes\r\n- Improved configuration file formatting\r\n- Updated APK naming to include the version tag\r\n\r\n### ⚠️ Beta Notice\r\n\r\nThis is a **beta release**, so some features may not be fully finished yet. You may experience bugs, missing features, or changes in future updates. Please report any issues you find so we can make Cova Vault better!\r\n\r\n---\r\n\r\n**Full Changelog**: https://github.com/Shimizu019/cova-vault/compare/v0.1.0-beta...v0.1.1-beta",
+    "highlights": [
+      "View release notes on GitHub."
+    ],
+    "downloads": 3,
+    "apkName": "app-CovaVault-v0.1.1-beta.apk",
+    "apkUrl": "https://github.com/Shimizu019/cova-vault/releases/download/v0.1.1-beta/app-CovaVault-v0.1.1-beta.apk",
+    "githubReleaseUrl": "https://github.com/Shimizu019/cova-vault/releases/tag/v0.1.1-beta",
+    "apkSize": "6.9 MB",
+    "checksum": "ce4086e7a91077c723ee67d084e4f58d82d04217080053decd9af438eeeabd2c"
+  }
+]
