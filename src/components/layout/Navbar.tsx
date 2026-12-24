@@ -10,7 +10,6 @@ const links = [
   { to: '/', label: 'Home' },
   { to: '/features', label: 'Features' },
   { to: '/security', label: 'Security' },
-  { to: '/download', label: 'Download' },
   { to: '/changelog', label: 'Changelog' },
   { to: '/documentation', label: 'Documentation' },
   { to: '/about', label: 'About' },
@@ -26,7 +25,7 @@ function Navbar() {
 
   useEffect(() => {
     setOpen(false);
-  }, [location.pathname]);
+  }, [location]);
 
   useEffect(() => {
     if (!open) {
@@ -44,9 +43,9 @@ function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-cova-border bg-cova-bg/80 shadow-nav backdrop-blur-xl">
-      <nav aria-label="Primary" className="mx-auto flex max-w-site items-center justify-between gap-4 px-4 py-2.5 sm:px-6">
+      <nav aria-label="Primary" className="mx-auto flex max-w-site items-center justify-between gap-4 px-4 py-2.5 sm:px-6 lg:px-8">
         <Link to="/" className="flex min-h-[44px] shrink-0 items-center">
-          <CovaLogo className="h-7 w-auto" />
+          <CovaLogo className="h-8 w-auto" />
         </Link>
 
         {/* Full link set fits comfortably from 1280px up; below that the menu toggle keeps every route reachable. */}
@@ -66,7 +65,7 @@ function Navbar() {
                     {link.label}
                     <span
                       aria-hidden="true"
-                      className={`absolute inset-x-3 bottom-1 h-0.5 rounded-full bg-cova-primary transition-opacity ${
+                      className={`absolute inset-x-3 -bottom-2.5 h-0.5 rounded-full bg-cova-primary transition-opacity ${
                         isActive ? 'opacity-100' : 'opacity-0'
                       }`}
                     />
@@ -119,7 +118,7 @@ function Navbar() {
       </nav>
 
       {open ? (
-        <div id="mobile-menu" ref={menuRef} className="border-t border-cova-border bg-cova-bg px-4 pb-5 pt-2 xl:hidden">
+        <div id="mobile-menu" ref={menuRef} className="max-h-[calc(100dvh-66px)] overflow-y-auto border-t border-cova-border bg-cova-bg px-4 pb-5 pt-2 xl:hidden">
           <ul className="divide-y divide-cova-border">
             {links.map((link) => (
               <li key={link.to}>
