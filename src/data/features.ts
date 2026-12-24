@@ -47,6 +47,15 @@ export const features: Feature[] = [
     status: 'available',
   },
   {
+    key: 'wallet-tracker',
+    name: 'Wallet Tracker',
+    description: 'Record expenses separately from wallet balances and compare spending across wallets.',
+    capabilities: ['Daily and monthly spending', 'Category and wallet filters', 'Expense search'],
+    icon: 'Receipt',
+    docsId: 'wallet-tracker',
+    status: 'available',
+  },
+  {
     key: 'savings',
     name: 'Savings',
     description: 'Savings goals and progress tracking with persistence across navigation.',
