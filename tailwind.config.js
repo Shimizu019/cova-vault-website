@@ -54,7 +54,7 @@ export default {
       },
       maxWidth: {
         prose: '65ch',
-        site: '72rem',
+        site: '80rem',
       },
       keyframes: {
         'fade-up': {
@@ -73,6 +73,12 @@ export default {
     },
   },
   plugins: [
+    ({ addVariant }) => {
+      addVariant('demo-sm', '@container screen (min-width: 38rem)');
+      addVariant('demo-lg', '@container screen (min-width: 48rem)');
+      addVariant('demo-xl', '@container screen (min-width: 56rem)');
+      addVariant('demo-wide', '@container shell (min-width: 48rem)');
+    },
     // `light:` variant — the site marks the light theme with an `html.light` class.
     ({ addVariant }) => addVariant('light', 'html.light &'),
   ],
