@@ -1,3 +1,4 @@
+import type { FeatureKey } from '../types';
 import type { LucideIcon } from 'lucide-react';
 import {
   Activity,
@@ -17,7 +18,7 @@ import {
 } from 'lucide-react';
 
 /**
- * Presentation metadata for the 11 vault modules: Lucide icon, tinted-square
+ * Presentation metadata for the vault modules: Lucide icon, tinted-square
  * accent color, and a one-line summary condensed from the module's existing
  * description in `features.ts` (no new claims are introduced here).
  * Class strings are kept literal so Tailwind's JIT can see them.
@@ -30,7 +31,7 @@ export interface ModuleMeta {
   line: string;
 }
 
-export const moduleMeta: Record<string, ModuleMeta> = {
+export const moduleMeta: Record<FeatureKey, ModuleMeta> = {
   credentials: {
     icon: KeyRound,
     tint: 'text-sky-400 light:text-sky-600 bg-sky-500/10 ring-1 ring-inset ring-sky-500/30',
@@ -76,6 +77,11 @@ export const moduleMeta: Record<string, ModuleMeta> = {
     tint: 'text-indigo-400 light:text-indigo-600 bg-indigo-500/10 ring-1 ring-inset ring-indigo-500/30',
     line: 'Current-month wallet balance on the Dashboard, built from your records.',
   },
+  'wallet-tracker': {
+    icon: Receipt,
+    tint: 'text-green-400 light:text-green-600 bg-green-500/10 ring-1 ring-inset ring-green-500/30',
+    line: 'Track spending by wallet and category without changing wallet balances.',
+  },
   savings: {
     icon: PiggyBank,
     tint: 'text-fuchsia-400 light:text-fuchsia-600 bg-fuchsia-500/10 ring-1 ring-inset ring-fuchsia-500/30',
@@ -93,37 +99,37 @@ export interface ModuleGroup {
   label: string;
   icon: LucideIcon;
   tint: string;
-  keys: string[];
+  keys: FeatureKey[];
 }
 
-/** The 11 modules grouped the way the product describes them. */
+/** Modules grouped the way the product describes them. */
 export const moduleGroups: ModuleGroup[] = [
   {
     key: 'security',
     label: 'Security',
     icon: ShieldCheck,
     tint: 'text-sky-400 light:text-sky-600 bg-sky-500/10 ring-1 ring-inset ring-sky-500/30',
-    keys: ['credentials', 'password-generator', 'folders'],
+    keys: ['credentials', 'password-generator'],
   },
   {
     key: 'productivity',
     label: 'Productivity',
     icon: Zap,
     tint: 'text-violet-400 light:text-violet-600 bg-violet-500/10 ring-1 ring-inset ring-violet-500/30',
-    keys: ['notes', 'tasks', 'calendar', 'favorites'],
+    keys: ['notes', 'tasks', 'calendar'],
   },
   {
     key: 'money',
     label: 'Money',
     icon: Coins,
     tint: 'text-emerald-400 light:text-emerald-600 bg-emerald-500/10 ring-1 ring-inset ring-emerald-500/30',
-    keys: ['peralog', 'wallet', 'savings'],
+    keys: ['peralog', 'wallet', 'wallet-tracker', 'savings'],
   },
   {
-    key: 'system',
-    label: 'System',
+    key: 'organization',
+    label: 'Organization',
     icon: Activity,
     tint: 'text-rose-400 light:text-rose-600 bg-rose-500/10 ring-1 ring-inset ring-rose-500/30',
-    keys: ['activity-log'],
+    keys: ['folders', 'favorites', 'activity-log'],
   },
 ];
