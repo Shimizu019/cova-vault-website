@@ -23,6 +23,7 @@ export interface DemoCredential {
 
 /** --- Notes --- */
 export interface DemoNote {
+  favorite?: boolean;
   id: string;
   title: string;
   body: string;
@@ -47,14 +48,15 @@ export interface DemoWallet {
   id: string;
   name: string;
   type: DemoWalletType;
-  startingBalance: number;
+  startingCentavos: number;
 }
 export interface DemoWalletRecord {
   id: string;
   description: string;
   category: string;
-  amount: number;
-  type: 'income' | 'expense' | 'transfer';
+  walletId: string;
+  centavos: number;
+  type: 'income' | 'expense';
   date: string;
 }
 export interface DemoBudget {
@@ -66,8 +68,8 @@ export interface DemoBudget {
 export interface DemoSavingGoal {
   id: string;
   name: string;
-  current: number;
-  target: number;
+  savedCentavos: number;
+  targetCentavos: number;
 }
 
 /** --- Folders --- */
@@ -94,6 +96,7 @@ export interface DemoState {
   tasks: DemoTask[];
   wallets: DemoWallet[];
   walletRecords: DemoWalletRecord[];
+  trackedExpenses: DemoWalletRecord[];
   goals: DemoSavingGoal[];
   folders: DemoFolder[];
   activity: DemoActivity[];
@@ -101,22 +104,22 @@ export interface DemoState {
   passwordVisibility: Record<string, boolean>;
 }
 
-export function formatPeso(amount: number): string {
-  return `₱${amount.toLocaleString('en-US')}`;
+export function localDateKey(date: Date) {
+  const twoDigits = (n: number) => String(n).padStart(2, '0');
+  return [date.getFullYear(), twoDigits(date.getMonth() + 1), twoDigits(date.getDate())].join('-');
 }
 
-export const DEMO_WALLET_SUMMARY = {
-  balance: 2050,
-  income: 2500,
-  expenses: 1450,
-} as const;
-
-export function createInitialDemoState(): DemoState {
+export function createInitialDemoState(today = new Date()): DemoState {
+  const day = (offset: number) => new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset);
+  const dateLabel = (offset: number) => day(offset).toLocaleDateString('en-US', {
+    month: 'short', day: 'numeric', year: 'numeric',
+  });
   return {
     credentials: [
       {
         id: 'demo-cred-1',
-        name: 'Example Mail',
+        name: 'Personal mail',
+        folderId: 'folder-2',
         username: 'demo.user@example.com',
         password: 'DemoPass!2024#Sample',
         website: 'https://mail.example.com',
@@ -125,12 +128,23 @@ export function createInitialDemoState(): DemoState {
       },
       {
         id: 'demo-cred-2',
-        name: 'Example Shop',
-        username: 'demo_shopper',
+        name: 'Travel bookings',
+        folderId: 'folder-2',
+        username: 'demo.traveler@example.com',
         password: 'Shop$Demo42Sample',
-        website: 'https://shop.example.com',
-        tags: ['shop'],
+        website: 'https://travel.example.com',
+        tags: ['travel'],
         favorite: false,
+      },
+      {
+        id: 'demo-cred-3',
+        name: 'Team workspace',
+        username: 'guest@studio.example',
+        password: 'Demo-Workspace-Only!',
+        website: 'https://studio.example.com',
+        tags: ['work'],
+        favorite: true,
+        folderId: 'folder-1',
       },
     ],
     notes: [
@@ -138,40 +152,46 @@ export function createInitialDemoState(): DemoState {
         id: 'demo-note-1',
         title: 'Weekend trip ideas',
         body: 'Pack light, charge the power bank, and download offline maps before leaving.',
-        updated: 'Oct 7, 2026',
+        updated: dateLabel(0),
+        folderId: 'folder-2',
       },
       {
         id: 'demo-note-2',
-        title: 'Gift list (sample)',
-        body: 'Placeholder ideas for fictional people: a book, a plant, and concert tickets.',
-        updated: 'Oct 5, 2026',
+        title: 'Design review',
+        body: 'Check the new icons with the team and collect feedback on the mobile layout.',
+        updated: dateLabel(-1),
+        folderId: 'folder-1',
       },
     ],
     tasks: [
-      { id: 'demo-task-1', title: 'Review saved logins', status: 'done', priority: 'high' },
-      { id: 'demo-task-2', title: 'Plan the monthly budget', status: 'done', priority: 'medium' },
-      { id: 'demo-task-3', title: 'Sort notes into folders', status: 'in_progress', priority: 'low' },
+      { id: 'demo-task-1', title: 'Book ferry tickets', status: 'in_progress', priority: 'high', dueDate: localDateKey(day(0)), folderId: 'folder-2' },
+      { id: 'demo-task-2', title: 'Plan the monthly budget', status: 'done', priority: 'medium', dueDate: localDateKey(day(-1)), folderId: 'folder-2' },
+      { id: 'demo-task-3', title: 'Share design notes', status: 'todo', priority: 'medium', dueDate: localDateKey(day(2)), folderId: 'folder-1' },
     ],
     wallets: [
-      { id: 'demo-wallet-1', name: 'Daily Cash', type: 'cash', startingBalance: 1500 },
-      { id: 'demo-wallet-2', name: 'Sample E-Wallet', type: 'digital', startingBalance: 2050 },
+      { id: 'cash', name: 'Daily cash', type: 'cash', startingCentavos: 150_000 },
+      { id: 'digital', name: 'Travel wallet', type: 'digital', startingCentavos: 105_000 },
     ],
     walletRecords: [
-      { id: 'demo-rec-1', description: 'Sample salary', category: 'Salary', amount: 8000, type: 'income', date: 'Oct 1, 2026' },
-      { id: 'demo-rec-2', description: 'Sample groceries', category: 'Food', amount: 250, type: 'expense', date: 'Oct 3, 2026' },
-      { id: 'demo-rec-3', description: 'Sample jeepney fares', category: 'Transport', amount: 85, type: 'expense', date: 'Oct 5, 2026' },
+      { id: 'demo-rec-3', walletId: 'cash', description: 'Jeepney fares', category: 'Transport', centavos: 8_500, type: 'expense', date: dateLabel(0) },
+      { id: 'demo-rec-2', walletId: 'cash', description: 'Groceries', category: 'Food', centavos: 25_000, type: 'expense', date: dateLabel(-1) },
+      { id: 'demo-rec-1', walletId: 'digital', description: 'Design work', category: 'Freelance', centavos: 133_500, type: 'income', date: dateLabel(-2) },
+    ],
+    trackedExpenses: [
+      { id: 'track-1', walletId: 'cash', description: 'Lunch', category: 'Food', centavos: 18_500, type: 'expense', date: dateLabel(0) },
+      { id: 'track-2', walletId: 'digital', description: 'Bus tickets', category: 'Transport', centavos: 32_000, type: 'expense', date: dateLabel(-1) },
     ],
     goals: [
-      { id: 'demo-goal-1', name: 'Emergency fund', current: 3100, target: 5000 },
-      { id: 'demo-goal-2', name: 'New phone fund', current: 1200, target: 8000 },
+      { id: 'demo-goal-1', name: 'Emergency fund', savedCentavos: 310_000, targetCentavos: 500_000 },
+      { id: 'demo-goal-2', name: 'Weekend trip', savedCentavos: 120_000, targetCentavos: 300_000 },
     ],
     folders: [
       { id: 'folder-1', name: 'Work' },
       { id: 'folder-2', name: 'Personal' },
     ],
     activity: [
-      { id: 'demo-act-1', text: 'Marked "Plan the monthly budget" complete', timestamp: 'Oct 8, 2026', type: 'tasks' },
-      { id: 'demo-act-2', text: 'Added note "Weekend trip ideas"', timestamp: 'Oct 7, 2026', type: 'notes' },
+      { id: 'demo-act-1', text: 'Marked "Plan the monthly budget" complete', timestamp: dateLabel(-1), type: 'tasks' },
+      { id: 'demo-act-2', text: 'Added note "Weekend trip ideas"', timestamp: dateLabel(0), type: 'notes' },
     ],
     revealedPasswords: [],
     passwordVisibility: {},
