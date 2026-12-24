@@ -24,13 +24,19 @@ export interface WebsiteRelease {
   highlights: string[];
   notes: string;
   apkUrl?: string;
+  checksum?: string;
+  downloads?: number;
   apkName?: string;
   apkSize?: string;
   githubReleaseUrl: string;
 }
 
+export type FeatureKey =
+  | 'credentials' | 'notes' | 'tasks' | 'calendar' | 'password-generator' | 'activity-log'
+  | 'peralog' | 'wallet' | 'wallet-tracker' | 'savings' | 'folders' | 'favorites';
+
 export interface Feature {
-  key: string;
+  key: FeatureKey;
   name: string;
   description: string;
   capabilities: string[];
