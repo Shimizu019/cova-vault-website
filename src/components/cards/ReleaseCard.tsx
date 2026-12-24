@@ -42,6 +42,9 @@ function ReleaseCard({ release, showDownload = false, featured = false }: Releas
             Latest
           </span>
         ) : null}
+        {release.downloads !== undefined && <span className="text-xs text-cova-muted">
+          {release.downloads} APK downloads at build time
+        </span>}
         <time dateTime={release.publishedAt} className="ml-auto text-xs text-cova-faint">
           {formatDate(release.publishedAt)}
         </time>
@@ -66,7 +69,7 @@ function ReleaseCard({ release, showDownload = false, featured = false }: Releas
           Show details
           <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true" />
         </summary>
-        <p className="pb-1 text-sm leading-relaxed text-cova-muted">{release.notes}</p>
+        <p className="whitespace-pre-wrap break-words pb-1 text-sm leading-relaxed text-cova-muted">{release.notes}</p>
       </details>
 
       <div className="mt-4 flex flex-wrap gap-3">
