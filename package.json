@@ -4,6 +4,9 @@
   "description": "Cova Vault official website",
   "type": "module",
   "scripts": {
+    "test": "node scripts/check-site.mjs",
+    "releases": "node scripts/releases.mjs",
+    "prebuild": "node scripts/releases.mjs --offline-ok",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
@@ -12,6 +15,7 @@
   },
   "dependencies": {
     "lucide-react": "^1.51.0",
+    "qrcode.react": "^4.2.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.26.1"
