@@ -3,24 +3,35 @@ import type { ThemeMode } from '../types';
 
 const STORAGE_KEY = 'cova-theme';
 
-const resolveSystem = (): 'dark' | 'light' =>
-  window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+function initialTheme(): ThemeMode {
+  if (typeof window === 'undefined') return 'dark';
+  try {
+    const saved = window.localStorage.getItem(STORAGE_KEY);
+    return saved === 'system' || saved === 'light' ? saved : 'dark';
+  } catch {
+    // Storage may be disabled. Theme changes still work for the current tab.
+    return 'dark';
+  }
+}
 
 export function useTheme() {
-  const [mode, setMode] = useState<ThemeMode>('dark');
+  const [mode, setMode] = useState<ThemeMode>(initialTheme);
 
   useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY) as ThemeMode | null;
-    if (stored === 'dark' || stored === 'light' || stored === 'system') {
-      setMode(stored);
+    const system = mode === 'system' ? window.matchMedia?.('(prefers-color-scheme: light)') : undefined;
+    const apply = () => {
+      const light = mode === 'light' || Boolean(system?.matches);
+      document.documentElement.classList.toggle('light', light);
+      document.documentElement.style.colorScheme = light ? 'light' : 'dark';
+    };
+    apply();
+    system?.addEventListener?.('change', apply);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, mode);
+    } catch {
+      console.warn('Theme preference is only available for this tab.');
     }
-  }, []);
-
-  useEffect(() => {
-    const effective = mode === 'system' ? resolveSystem() : mode;
-    document.documentElement.classList.toggle('light', effective === 'light');
-    document.documentElement.style.colorScheme = effective;
-    localStorage.setItem(STORAGE_KEY, mode);
+    return () => system?.removeEventListener?.('change', apply);
   }, [mode]);
 
   const cycle = useCallback(() => {
