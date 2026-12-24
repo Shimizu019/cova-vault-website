@@ -1,28 +1,13 @@
-import { FlaskConical } from 'lucide-react';
+import { KeyRound } from 'lucide-react';
 
-/**
- * Unobtrusive safety banner shown at the top of the `/demo` page.
- */
-function DemoBanner() {
+export default function DemoBanner() {
   return (
     <div
       role="note"
-      aria-label="Demo safety information"
-      className="flex flex-col gap-3 rounded-card border border-cova-warning/40 bg-cova-warning/10 px-5 py-4 sm:flex-row sm:items-start sm:gap-4"
+      className="flex items-center justify-center gap-3 rounded-lg border border-cova-warning/40 bg-cova-warning/10 px-4 py-2.5 text-sm font-semibold text-cova-warning light:text-amber-900"
     >
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-btn bg-cova-warning/15 text-cova-warning" aria-hidden="true">
-        <FlaskConical className="h-[18px] w-[18px]" />
-      </span>
-      <div className="text-sm leading-relaxed text-cova-text">
-        <p className="font-semibold">Interactive preview — not the real app.</p>
-        <p className="mt-1 text-cova-muted">
-          Every record below is fictional sample data. Never enter real passwords or sensitive
-          information here. Demo interactions are temporary: they reset when you use Reset Demo
-          or refresh this page. Nothing is saved or sent anywhere.
-        </p>
-      </div>
+      <KeyRound aria-hidden="true" className="h-4 w-4 shrink-0" />
+      Interactive sandbox — refresh to reset. Never enter real passwords or personal information.
     </div>
   );
 }
-
-export default DemoBanner;
