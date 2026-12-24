@@ -17,7 +17,7 @@ const facts = [
   },
   {
     label: 'Project status',
-    body: 'Active development. Android builds are published on GitHub Releases as stable and beta tags; Windows is planned but not yet available.',
+    body: 'Active development. Android builds are published on GitHub Releases as stable and beta tags. Windows is planned but not yet available.',
   },
   {
     label: 'This website',
@@ -36,9 +36,10 @@ function About() {
       <section className="border-b border-cova-border py-16 lg:py-20">
         <Container className="max-w-3xl">
           <SectionHeading
+            as="h1"
             eyebrow="About"
             title="About Cova Vault"
-            subtitle="Only verifiable project information is shown here."
+            subtitle="A bill can involve a login, a due date and a payment. Cova Vault keeps those everyday details together on your device."
           />
         </Container>
       </section>
@@ -47,7 +48,10 @@ function About() {
         <Container>
           <div className="mx-auto grid max-w-4xl gap-4 sm:grid-cols-2">
             {facts.map((fact) => (
-              <article key={fact.label} className="rounded-card border border-cova-border bg-cova-elevated p-6 shadow-card">
+              <article
+                key={fact.label}
+                className="rounded-card border border-cova-border bg-cova-elevated p-6 shadow-card"
+              >
                 <h2 className="text-base font-semibold text-cova-text">{fact.label}</h2>
                 <p className="mt-3 text-sm leading-relaxed text-cova-muted">{fact.body}</p>
               </article>
@@ -79,7 +83,16 @@ function About() {
       <section className="py-16 lg:py-20">
         <Container className="max-w-4xl">
           <SectionHeading align="left" eyebrow="Repositories" title="Explore the project" />
-          <div className="mt-8 grid gap-4 sm:grid-cols-3">
+          <p className="mt-4 text-cova-muted">
+            Project developer on GitHub ·{' '}
+            <a
+              className="text-cova-accent underline"
+              href={'https://github.com/' + siteConfig.androidRepo.split('/')[0]}
+            >
+              {siteConfig.androidRepo.split('/')[0]}
+            </a>
+          </p>
+          <div className="mt-8 grid gap-4 sm:grid-cols-3 [overflow-wrap:anywhere]">
             <a
               href={siteConfig.androidRepoUrl}
               target="_blank"
