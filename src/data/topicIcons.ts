@@ -29,6 +29,7 @@ export const topicIcons: Record<string, LucideIcon> = {
   tasks: ListChecks,
   peralog: Receipt,
   wallet: Wallet,
+  'wallet-tracker': Receipt,
   savings: PiggyBank,
   folders: Folder,
   favorites: Star,
