@@ -1,19 +1,24 @@
 import * as React from 'react';
-import { Check, X, Eye, EyeOff, KeyRound, StickyNote, ListChecks, Wallet, Activity, PiggyBank, Star, LayoutDashboard, Folder, Calendar, Clock, Key, ExternalLink, Shield, Settings, LogOut, Lock, Info, Book, Mail, Plus, Trash2, Pencil, Search, CloudDownload, RefreshCw, FolderOpen, ArrowLeftRight, Landmark, Smartphone, Bell, Sliders, Globe, HardDrive, Thermometer, ChevronLeft, ChevronRight, Copy } from 'lucide-react';
 import {
-  formatPeso,
+  Activity, Calendar, Check, ChevronLeft, ChevronRight, Clock, CloudDownload, Copy,
+  Eye, EyeOff, Folder, FolderOpen, Globe, HardDrive, Info, Key, KeyRound, Landmark,
+  ListChecks, Lock, PiggyBank, Plus, RefreshCw, Search, Settings, Shield, Star,
+  StickyNote, Thermometer, Trash2, Wallet, X, ArrowLeftRight,
+} from 'lucide-react';
+import GitHubIcon from '../common/GitHubIcon';
+import {
+  localDateKey,
   type DemoCredential,
   type DemoNote,
   type DemoTask,
   type DemoWallet,
   type DemoWalletRecord,
-  type DemoSavingGoal,
   type DemoFolder,
   type DemoActivity,
   type DemoActivityType,
 } from '../../data/demoData';
 
-// --- Demo-local utilities ---
+import { formatPeso, parseCentavos, walletSummary } from '../../lib/demoMoney';
 
 /**
  * In-memory toast feedback for the demo.
@@ -30,7 +35,7 @@ type DemoToastListener = (toast: DemoToast) => void;
 let toastListeners: DemoToastListener[] = [];
 let toastSeq = 0;
 
-function addToast(message: string, type: 'success' | 'error' | 'info' = 'info') {
+export function addToast(message: string, type: 'success' | 'error' | 'info' = 'info') {
   const toast: DemoToast = { id: ++toastSeq, message, type };
   toastListeners.forEach(listener => listener(toast));
 }
@@ -40,14 +45,18 @@ export function DemoToasts() {
   const [toasts, setToasts] = React.useState<DemoToast[]>([]);
 
   React.useEffect(() => {
+    const timers = new Set<number>();
     const listener: DemoToastListener = toast => {
       setToasts(prev => [...prev, toast]);
-      window.setTimeout(() => {
+      const timer = window.setTimeout(() => {
+        timers.delete(timer);
         setToasts(prev => prev.filter(entry => entry.id !== toast.id));
       }, 3200);
+      timers.add(timer);
     };
     toastListeners.push(listener);
     return () => {
+      timers.forEach(timer => window.clearTimeout(timer));
       toastListeners = toastListeners.filter(entry => entry !== listener);
     };
   }, []);
@@ -57,7 +66,7 @@ export function DemoToasts() {
   const styles: Record<DemoToast['type'], string> = {
     success: 'border-cova-success/50 text-cova-success',
     error: 'border-cova-danger/50 text-cova-danger',
-    info: 'border-cova-primary/50 text-cova-primary',
+    info: 'border-cova-primary/50 text-cova-accent',
   };
 
   return (
@@ -75,7 +84,7 @@ export function DemoToasts() {
             {toast.type === 'success' ? <Check className="h-4 w-4" /> :
               toast.type === 'error' ? <X className="h-4 w-4" /> : <Info className="h-4 w-4" />}
           </span>
-          <span className="min-w-0 flex-1 text-cova-text">{toast.message}</span>
+          <span className="min-w-0 flex-1 break-words text-cova-text">{toast.message}</span>
         </div>
       ))}
     </div>
@@ -153,19 +162,19 @@ export function PageHeader({ icon: Icon, title, subtitle, count, actions }: {
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+    <div className="mb-6 flex flex-col gap-3 demo-lg:flex-row demo-lg:items-start demo-lg:justify-between">
       <div className="min-w-0">
-        <h1 className="flex items-center gap-2.5 text-xl font-bold text-cova-text">
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-btn border border-cova-border bg-cova-elevated text-cova-primary">
+        <h2 className="flex items-center gap-2.5 text-xl font-bold text-cova-text">
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-btn border border-cova-border bg-cova-elevated text-cova-accent">
             <Icon className="h-4 w-4" aria-hidden="true" />
           </span>
-          <span className="truncate">{title}</span>
+          <span className="min-w-0 break-words">{title}</span>
           {typeof count === 'number' ? (
             <span className="rounded-badge border border-cova-border bg-cova-elevated px-2 py-0.5 text-xs font-medium text-cova-muted">
               {count}
             </span>
           ) : null}
-        </h1>
+        </h2>
         {subtitle ? <p className="mt-1.5 text-sm text-cova-muted">{subtitle}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
@@ -212,7 +221,7 @@ export function FormCard({ title, description, submitLabel = 'Save', onClose, on
   description?: string;
   submitLabel?: string;
   onClose: () => void;
-  onSubmit: () => void;
+  onSubmit: (form: HTMLFormElement) => void;
   error?: string | null;
   children: React.ReactNode;
 }) {
@@ -228,23 +237,18 @@ export function FormCard({ title, description, submitLabel = 'Save', onClose, on
     };
   }, []);
 
-  React.useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.stopPropagation();
-        onClose();
-      }
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [onClose]);
-
   return (
     <form
       ref={rootRef}
+      onKeyDown={event => {
+        if (event.key === 'Escape') {
+          event.stopPropagation();
+          onClose();
+        }
+      }}
       className="form-card mb-6"
       noValidate
-      onSubmit={(event) => { event.preventDefault(); onSubmit(); }}
+      onSubmit={(event) => { event.preventDefault(); onSubmit(event.currentTarget); }}
     >
       <div className="flex items-start justify-between gap-3 border-b border-cova-border pb-3">
         <div className="min-w-0">
@@ -312,13 +316,13 @@ function StatCard({ icon: Icon, label, value, tint }: {
   tint: string;
 }) {
   return (
-    <div className="flex items-center gap-3.5 rounded-card border border-cova-border bg-cova-surface p-4 shadow-card">
-      <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-btn ${tint}`} aria-hidden="true">
+    <div className="flex min-w-0 flex-col items-start gap-2 rounded-card border border-cova-border bg-cova-surface p-3 shadow-card demo-sm:flex-row demo-sm:items-center demo-sm:gap-3 demo-sm:p-4">
+      <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-btn demo-sm:h-11 demo-sm:w-11 ${tint}`} aria-hidden="true">
         <Icon className="h-5 w-5" />
       </span>
-      <div className="min-w-0">
-        <p className="truncate text-xs font-semibold uppercase tracking-wider text-cova-faint">{label}</p>
-        <p className="mt-1 truncate text-lg font-bold text-cova-text" title={value}>{value}</p>
+      <div className="min-w-0 max-w-full">
+        <p className="break-words text-xs font-semibold uppercase tracking-wider text-cova-faint">{label}</p>
+        <p className="mt-1 break-words text-base font-bold tabular-nums text-cova-text demo-sm:text-lg" title={value}>{value}</p>
       </div>
     </div>
   );
@@ -346,28 +350,28 @@ const ACTIVITY_ICONS: Record<DemoActivityType, React.ComponentType<{ className?:
  * derived from the shared demo state so it stays in sync after sample data
  * changes.
  */
-export function DemoDashboardPage({ credentials, notes, tasks, openTasks, wallets, activity }: {
+export function DemoDashboardPage({ credentials, notes, openTasks, wallets, records, activity }: {
   credentials: DemoCredential[];
   notes: DemoNote[];
-  tasks: DemoTask[];
   openTasks: number;
   wallets: DemoWallet[];
+  records: DemoWalletRecord[];
   activity: DemoActivity[];
 }) {
-  const walletBalance = wallets.reduce((sum, wallet) => sum + wallet.startingBalance, 0);
+  const walletBalance = walletSummary(wallets, records).balance;
   const recent = [...activity].reverse().slice(0, 6);
 
   return (
-    <div className="space-y-5 p-4 sm:p-6">
+    <div className="space-y-5 p-4 demo-sm:p-6">
       {/* Greeting */}
       <div>
-        <h1 className="text-2xl font-bold text-cova-text">Good to see you, Demo.</h1>
-        <p className="mt-1 text-sm text-cova-muted">Here's everything across your Safe Vault.</p>
+        <h2 className="text-2xl font-bold text-cova-text">Good to see you, Demo.</h2>
+        <p className="mt-1 text-sm text-cova-muted">Here's everything across your sample vault.</p>
       </div>
 
       {/* Backup reminder — a demo illustration only, nothing is ever uploaded. */}
       <div
-        className="flex flex-col gap-4 rounded-panel border border-cova-primary/30 p-5 sm:flex-row sm:items-center sm:gap-4"
+        className="flex flex-col gap-4 rounded-panel border border-cova-primary/30 p-5 demo-sm:flex-row demo-sm:items-center demo-sm:gap-4"
         style={{ background: 'linear-gradient(135deg, #7C3AED 0%, #5B21B6 100%)' }}
         role="note"
         aria-label="Backup reminder"
@@ -376,23 +380,19 @@ export function DemoDashboardPage({ credentials, notes, tasks, openTasks, wallet
           <CloudDownload className="h-6 w-6 text-white" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="text-base font-semibold text-white">No Backup yet</h2>
+          <h2 className="text-base font-semibold text-white">Android backups</h2>
           <p className="mt-0.5 text-sm leading-relaxed text-white/80">
-            Your Safe Vault only lives on this device. This reminder is a demo illustration —
-            nothing here is saved or uploaded anywhere.
+            Learn how to export a backup from the Android app. Demo changes are temporary.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => addToast('Backup is a demo illustration — nothing was saved or sent.', 'info')}
-          className="btn shrink-0 bg-white text-[#5B21B6] hover:bg-white/90 sm:w-auto"
-        >
-          Backup Now!
-        </button>
+        <a href="/documentation#backup" target="_blank" rel="noopener noreferrer"
+          className="btn shrink-0 bg-white text-[#5B21B6] hover:bg-white/90 demo-sm:w-auto">
+          Backup guide ↗
+        </a>
       </div>
 
       {/* Metric cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 demo-sm:gap-4 demo-xl:grid-cols-4">
         <StatCard icon={Key} label="Credentials" value={String(credentials.length)} tint={TINT_BLUE} />
         <StatCard icon={StickyNote} label="Notes" value={String(notes.length)} tint={TINT_TEAL} />
         <StatCard icon={ListChecks} label="Open Tasks" value={String(openTasks)} tint={TINT_GREEN} />
@@ -436,7 +436,9 @@ export function DemoDashboardPage({ credentials, notes, tasks, openTasks, wallet
     </div>
   );
 }
-export function DemoCredentialsPage({ credentials, revealed, onTogglePassword, onToggleFavorite, onAddCredential }: {
+export function DemoCredentialsPage({ initialPassword,onConsumed,credentials, revealed, onTogglePassword, onToggleFavorite, onAddCredential }: {
+ initialPassword:string;
+ onConsumed:(value:string)=>void;
   credentials: DemoCredential[];
   revealed: string[];
   onTogglePassword: (id: string) => void;
@@ -444,10 +446,11 @@ export function DemoCredentialsPage({ credentials, revealed, onTogglePassword, o
   onAddCredential: (cred: DemoCredential) => void;
 }) {
   const [search, setSearch] = React.useState('');
-  const [showAdd, setShowAdd] = React.useState(false);
+  const [showAdd, setShowAdd] = React.useState(Boolean(initialPassword));
+ React.useEffect(()=>{if(initialPassword)onConsumed('')},[initialPassword,onConsumed]);
   const [formName, setFormName] = React.useState('');
   const [formUsername, setFormUsername] = React.useState('');
-  const [formPassword, setFormPassword] = React.useState('');
+  const [formPassword, setFormPassword] = React.useState(initialPassword);
   const [formWebsite, setFormWebsite] = React.useState('');
   const [formError, setFormError] = React.useState<string | null>(null);
 
@@ -500,7 +503,7 @@ export function DemoCredentialsPage({ credentials, revealed, onTogglePassword, o
   };
 
   return (
-    <div className="mx-auto max-w-7xl p-4 sm:p-6">
+    <div className="mx-auto max-w-7xl p-4 demo-sm:p-6">
       <PageHeader
         icon={Key}
         title="Credentials"
@@ -508,7 +511,7 @@ export function DemoCredentialsPage({ credentials, revealed, onTogglePassword, o
         count={filtered.length}
         actions={
           <>
-            <div className="relative w-full sm:w-64">
+            <div className="relative w-full demo-sm:w-64">
               <Search
                 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-cova-faint"
                 aria-hidden="true"
@@ -532,7 +535,7 @@ export function DemoCredentialsPage({ credentials, revealed, onTogglePassword, o
       {showAdd && (
         <FormCard
           title="Add Credential"
-          description="Saved to this browser session only — never sent anywhere."
+          description="Use fictional details only. Refreshing clears your demo entries."
           onClose={handleCancel}
           onSubmit={handleAdd}
           error={formError}
@@ -541,10 +544,10 @@ export function DemoCredentialsPage({ credentials, revealed, onTogglePassword, o
             <Input id="cred-name" value={formName} onChange={(e) => setFormName(e.target.value)} placeholder="e.g. Example Mail" invalid={!formName.trim()} />
           </Field>
           <Field label="Username" htmlFor="cred-username" required>
-            <Input id="cred-username" value={formUsername} onChange={(e) => setFormUsername(e.target.value)} placeholder="benju or demo.user@example.com" autoComplete="off" invalid={!formUsername.trim()} />
+            <Input id="cred-username" value={formUsername} onChange={(e) => setFormUsername(e.target.value)} placeholder="demo.user@example.com" autoComplete="off" invalid={!formUsername.trim()} />
           </Field>
           <Field label="Password" htmlFor="cred-password" required>
-            <Input id="cred-password" type="password" value={formPassword} onChange={(e) => setFormPassword(e.target.value)} placeholder="DemoPass!2024" invalid={!formPassword.trim()} />
+            <Input id="cred-password" autoComplete="new-password" type="password" value={formPassword} onChange={(e) => setFormPassword(e.target.value)} placeholder="DemoPass!2024" invalid={!formPassword.trim()} />
           </Field>
           <Field label="Website" htmlFor="cred-website" hint="optional">
             <Input id="cred-website" value={formWebsite} onChange={(e) => setFormWebsite(e.target.value)} placeholder="https://example.com" />
@@ -554,26 +557,26 @@ export function DemoCredentialsPage({ credentials, revealed, onTogglePassword, o
           </p>
         </FormCard>
       )}
-{filtered.length > 0 ? (
+      {filtered.length > 0 ? (
         <div className="rounded-card border border-cova-border bg-cova-surface shadow-card overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="table">
+            <table className="table credential-list demo-lg:table-fixed max-w-full">
               <thead>
                 <tr>
-                  <th className="w-2/5">Name</th>
+                  <th className="w-[26%]">Name</th>
                   <th className="w-1/5">Username</th>
                   <th className="w-1/5">Password</th>
-                  <th className="w-1/6 text-right">Actions</th>
+                  <th className="w-[165px] text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {filtered.map((cred) => {
                   const isVisible = revealed.includes(cred.id);
                   return (
-                    <tr key={cred.id}>
+                    <tr key={cred.id} className="credential-row">
                       <td>
                         <div className="flex items-center gap-3">
-                          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-btn bg-cova-primary/15 text-cova-primary">
+                          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-btn bg-cova-primary/15 text-cova-accent">
                             <Key className="h-4 w-4" aria-hidden="true" />
                           </span>
                           <div className="min-w-0 max-w-[16rem]">
@@ -596,7 +599,7 @@ export function DemoCredentialsPage({ credentials, revealed, onTogglePassword, o
                         </span>
                       </td>
                       <td>
-                        <span className="block max-w-[13rem] truncate font-mono text-sm text-cova-text" title={isVisible ? cred.password : undefined}>
+                        <span className="block max-w-[13rem] break-all font-mono text-sm text-cova-text" title={isVisible ? cred.password : undefined}>
                           {isVisible ? cred.password : maskPassword(cred.password)}
                         </span>
                       </td>
@@ -604,9 +607,13 @@ export function DemoCredentialsPage({ credentials, revealed, onTogglePassword, o
                         <div className="flex items-center justify-end gap-1">
                           <button
                             type="button"
-                            onClick={() => {
-                              navigator.clipboard?.writeText(cred.password);
-                              addToast('Password copied to clipboard', 'success');
+                            onClick={async () => {
+                              try {
+                                await navigator.clipboard.writeText(cred.password);
+                                addToast('Sample password copied.', 'success');
+                              } catch {
+                                addToast('Clipboard unavailable. Reveal and select the sample password to copy it.', 'error');
+                              }
                             }}
                             className="icon-btn"
                             aria-label={`Copy password for ${cred.name}`}
@@ -615,6 +622,7 @@ export function DemoCredentialsPage({ credentials, revealed, onTogglePassword, o
                           </button>
                           <button
                             type="button"
+                            data-tour="credentials"
                             onClick={() => onTogglePassword(cred.id)}
                             className="icon-btn"
                             aria-label={isVisible ? `Hide password for ${cred.name}` : `Show password for ${cred.name}`}
@@ -661,11 +669,10 @@ export function DemoCredentialsPage({ credentials, revealed, onTogglePassword, o
     </div>
   );
 }
-export function DemoWalletPage({ wallets, records, onAddWallet, onReset }: {
+export function DemoWalletPage({ wallets, records, onAddWallet }: {
   wallets: DemoWallet[];
   records: DemoWalletRecord[];
   onAddWallet: (wallet: DemoWallet) => void;
-  onReset: () => void;
 }) {
   const [showAdd, setShowAdd] = React.useState(false);
   const [walletName, setWalletName] = React.useState('');
@@ -673,9 +680,7 @@ export function DemoWalletPage({ wallets, records, onAddWallet, onReset }: {
   const [walletAmount, setWalletAmount] = React.useState('0');
   const [formError, setFormError] = React.useState<string | null>(null);
 
-  const totalBalance = wallets.reduce((sum, wallet) => sum + wallet.startingBalance, 0);
-  const totalIncome = records.filter(r => r.type === 'income').reduce((sum, r) => sum + r.amount, 0);
-  const totalExpenses = records.filter(r => r.type === 'expense').reduce((sum, r) => sum + r.amount, 0);
+  const { balance: totalBalance, income: totalIncome, expenses: totalExpenses, balances } = walletSummary(wallets, records);
 
   const handleAdd = () => {
     if (!walletName.trim()) {
@@ -684,11 +689,16 @@ export function DemoWalletPage({ wallets, records, onAddWallet, onReset }: {
       addToast(message, 'error');
       return;
     }
+    const startingCentavos = parseCentavos(walletAmount.trim() || '0');
+    if (startingCentavos === null) {
+      setFormError('Enter a nonnegative amount up to ₱999,999,999.99 with at most two decimal places.');
+      return;
+    }
     const newWallet: DemoWallet = {
       id: `wallet-${Date.now()}`,
       name: walletName.trim(),
       type: walletType,
-      startingBalance: parseFloat(walletAmount) || 0,
+      startingCentavos,
     };
     onAddWallet(newWallet);
     addToast(`Wallet "${newWallet.name}" added`, 'success');
@@ -708,14 +718,14 @@ export function DemoWalletPage({ wallets, records, onAddWallet, onReset }: {
   };
 
   return (
-    <div className="mx-auto max-w-5xl p-4 sm:p-6">
+    <div className="mx-auto max-w-5xl p-4 demo-sm:p-6">
       <PageHeader
         icon={Wallet}
-        title="My Wallet (PeraLog)"
+        title="My Wallet"
         subtitle="Manage your wallet balances and transactions"
         count={wallets.length}
         actions={
-          <button type="button" onClick={() => setShowAdd(true)} className="btn btn-primary">
+          <button type="button" data-tour="wallet" onClick={() => setShowAdd(true)} className="btn btn-primary">
             <Plus className="h-4 w-4" aria-hidden="true" /> Add Wallet
           </button>
         }
@@ -755,9 +765,6 @@ export function DemoWalletPage({ wallets, records, onAddWallet, onReset }: {
           <Field label="Starting Amount (₱)" htmlFor="wallet-amount" hint="optional">
             <Input
               id="wallet-amount"
-              type="number"
-              min="0"
-              step="0.01"
               inputMode="decimal"
               value={walletAmount}
               onChange={(e) => setWalletAmount(e.target.value)}
@@ -768,7 +775,7 @@ export function DemoWalletPage({ wallets, records, onAddWallet, onReset }: {
       )}
 
       {/* Financial summary — three equal cards so no single balance dominates. */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 demo-sm:grid-cols-3">
         <div className="rounded-card border border-cova-primary/40 bg-cova-surface p-4 shadow-card">
           <p className="text-xs font-semibold uppercase tracking-wider text-cova-faint">Total Balance</p>
           <p className="mt-1.5 truncate text-xl font-bold text-cova-text" title={formatPeso(totalBalance)}>
@@ -807,7 +814,7 @@ export function DemoWalletPage({ wallets, records, onAddWallet, onReset }: {
             <ul className="divide-y divide-cova-border">
               {wallets.map(wallet => (
                 <li key={wallet.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-btn bg-cova-primary/15 text-cova-primary">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-btn bg-cova-primary/15 text-cova-accent">
                     <Landmark className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">
@@ -815,7 +822,7 @@ export function DemoWalletPage({ wallets, records, onAddWallet, onReset }: {
                     <p className="text-xs capitalize text-cova-faint">{wallet.type}</p>
                   </div>
                   <p className="shrink-0 text-sm font-semibold text-cova-text">
-                    {formatPeso(wallet.startingBalance)}
+                    {formatPeso(balances.get(wallet.id) ?? 0)}
                   </p>
                 </li>
               ))}
@@ -857,7 +864,7 @@ export function DemoWalletPage({ wallets, records, onAddWallet, onReset }: {
                     </div>
                     <div className="shrink-0 text-right">
                       <p className={`text-sm font-semibold ${isIncome ? 'text-cova-success' : 'text-cova-danger'}`}>
-                        {isIncome ? '+' : '−'}{formatPeso(record.amount)}
+                        {isIncome ? '+' : '−'}{formatPeso(record.centavos)}
                       </p>
                       <p className="text-[11px] capitalize text-cova-faint">{record.type}</p>
                     </div>
@@ -872,173 +879,8 @@ export function DemoWalletPage({ wallets, records, onAddWallet, onReset }: {
   );
 }
 
-export function DemoSavingsPage({ goals, onCreateGoal, onDeleteGoal }: {
-  goals: DemoSavingGoal[];
-  onCreateGoal: (goal: DemoSavingGoal) => void;
-  onDeleteGoal: (id: string) => void;
-}) {
-  const [showNew, setShowNew] = React.useState(false);
-  const [draftName, setDraftName] = React.useState('');
-  const [draftTarget, setDraftTarget] = React.useState('');
-  const [formError, setFormError] = React.useState<string | null>(null);
-
-  const totalCurrent = goals.reduce((sum, goal) => sum + goal.current, 0);
-  const totalTarget = goals.reduce((sum, goal) => sum + goal.target, 0);
-
-  const handleSave = () => {
-    const target = parseFloat(draftTarget);
-    if (!draftName.trim()) {
-      const message = 'Please enter a goal name.';
-      setFormError(message);
-      addToast(message, 'error');
-      return;
-    }
-    if (isNaN(target) || target <= 0) {
-      const message = 'Target amount must be greater than ₱0.';
-      setFormError(message);
-      addToast(message, 'error');
-      return;
-    }
-    const newGoal: DemoSavingGoal = {
-      id: `goal-${Date.now()}`,
-      name: draftName.trim(),
-      current: 0,
-      target,
-    };
-    onCreateGoal(newGoal);
-    addToast(`Savings goal "${newGoal.name}" created`, 'success');
-    setShowNew(false);
-    setDraftName('');
-    setDraftTarget('');
-    setFormError(null);
-  };
-
-  const handleCancel = () => {
-    setShowNew(false);
-    setDraftName('');
-    setDraftTarget('');
-    setFormError(null);
-  };
-
-  return (
-    <div className="mx-auto max-w-5xl p-4 sm:p-6">
-      <PageHeader
-        icon={PiggyBank}
-        title="Savings"
-        subtitle="Track your savings goals and progress"
-        count={goals.length}
-        actions={
-          <button type="button" onClick={() => setShowNew(true)} className="btn btn-primary">
-            <Plus className="h-4 w-4" aria-hidden="true" /> New Goal
-          </button>
-        }
-      />
-
-      {showNew && (
-        <FormCard
-          title="New Savings Goal"
-          description="Sample goals are held in memory for this preview only."
-          submitLabel="Create"
-          onClose={handleCancel}
-          onSubmit={handleSave}
-          error={formError}
-        >
-          <Field label="Goal Name" htmlFor="goal-name" required>
-            <Input id="goal-name" value={draftName} onChange={(e) => setDraftName(e.target.value)} placeholder="e.g. Emergency fund" invalid={!draftName.trim()} />
-          </Field>
-          <Field label="Target Amount (₱)" htmlFor="goal-target" required>
-            <Input id="goal-target" type="number" min="1" inputMode="decimal" value={draftTarget} onChange={(e) => setDraftTarget(e.target.value)} placeholder="50000" invalid={!!draftTarget && (isNaN(parseFloat(draftTarget)) || parseFloat(draftTarget) <= 0)} />
-          </Field>
-        </FormCard>
-      )}
-
-      {goals.length > 0 && (
-        <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="rounded-card border border-cova-border bg-cova-surface p-5 shadow-card">
-            <p className="text-xs font-semibold uppercase tracking-wider text-cova-faint">Total Saved</p>
-            <p className="mt-1 truncate text-2xl font-bold text-cova-text" title={formatPeso(totalCurrent)}>{formatPeso(totalCurrent)}</p>
-            <p className="mt-1 text-xs text-cova-muted">of {formatPeso(totalTarget)} targeted</p>
-          </div>
-          <div className="rounded-card border border-cova-border bg-cova-surface p-5 shadow-card">
-            <p className="text-xs font-semibold uppercase tracking-wider text-cova-faint">Total Target</p>
-            <p className="mt-1 truncate text-2xl font-bold text-cova-text" title={formatPeso(totalTarget)}>{formatPeso(totalTarget)}</p>
-            <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-cova-border" role="progressbar"
-              aria-valuenow={totalTarget ? Math.min(Math.round((totalCurrent / totalTarget) * 100), 100) : 0}
-              aria-valuemin={0} aria-valuemax={100} aria-label="Overall savings progress">
-              <div
-                className="h-full rounded-full bg-cova-primary transition-all duration-500"
-                style={{ width: `${totalTarget ? Math.min(Math.round((totalCurrent / totalTarget) * 100), 100) : 0}%` }}
-              />
-            </div>
-          </div>
-        </div>
-      )}
-
-      {goals.length === 0 ? (
-        <EmptyState
-          icon={PiggyBank}
-          title="No savings goals yet"
-          description="Set a goal and track your progress over time."
-          action={
-            <button type="button" onClick={() => setShowNew(true)} className="btn btn-primary">
-              <Plus className="h-4 w-4" aria-hidden="true" /> New Goal
-            </button>
-          }
-        />
-      ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {goals.map((g) => {
-            const pct = Math.max(0, Math.min(Math.round((g.current / g.target) * 100), 100));
-            const color = pct >= 100 ? 'rgb(var(--cova-success-rgb))' : pct >= 50 ? 'rgb(var(--cova-warning-rgb))' : 'rgb(var(--cova-primary-rgb))';
-            return (
-              <div key={g.id} className="flex flex-col gap-3 rounded-card border border-cova-border bg-cova-surface p-5 shadow-card">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex min-w-0 items-center gap-3">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-btn bg-cova-primary/15 text-cova-primary">
-                      <PiggyBank className="h-5 w-5" aria-hidden="true" />
-                    </span>
-                    <div className="min-w-0">
-                      <p className="truncate font-semibold text-cova-text" title={g.name}>{g.name}</p>
-                      <p className="text-xs text-cova-faint">
-                        {formatPeso(g.current)} of {formatPeso(g.target)}
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => onDeleteGoal(g.id)}
-                    className="icon-btn -mr-1.5 -mt-1 shrink-0 hover:text-cova-danger"
-                    aria-label={`Delete goal ${g.name}`}
-                  >
-                    <Trash2 className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
-                <div>
-                  <div
-                    className="h-2 w-full overflow-hidden rounded-full bg-cova-border"
-                    role="progressbar"
-                    aria-valuenow={pct}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-label={`${g.name} progress`}
-                  >
-                    <div className="h-full rounded-full transition-all duration-500" style={{ width: `${pct}%`, backgroundColor: color }} />
-                  </div>
-                  <p className="mt-1.5 flex items-center justify-between text-xs">
-                    <span className="text-cova-faint">Remaining {formatPeso(Math.max(g.target - g.current, 0))}</span>
-                    <span className="font-semibold" style={{ color }}>{pct}%</span>
-                  </p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
-}
-
-export function DemoNotesPage({ notes, onCreateNote, onDeleteNote }: {
+export function DemoNotesPage({ toggleNote,notes, onCreateNote, onDeleteNote }: {
+ toggleNote:(id:string)=>void;
   notes: DemoNote[];
   onCreateNote: (note: DemoNote) => void;
   onDeleteNote: (id: string) => void;
@@ -1049,7 +891,8 @@ export function DemoNotesPage({ notes, onCreateNote, onDeleteNote }: {
   const [draftBody, setDraftBody] = React.useState('');
   const [formError, setFormError] = React.useState<string | null>(null);
 
-  const filtered = notes.filter(n =>
+  const [onlyStarred,setOnlyStarred]=React.useState(false);
+ const filtered = notes.filter(n => !onlyStarred||n.favorite).filter(n =>
     !search || n.title.toLowerCase().includes(search.toLowerCase()) || n.body.toLowerCase().includes(search.toLowerCase())
   );
 
@@ -1066,7 +909,7 @@ export function DemoNotesPage({ notes, onCreateNote, onDeleteNote }: {
       body: draftBody,
       updated: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
     };
-    onCreateNote(newNote);
+    onCreateNote(newNote);setOnlyStarred(false);setSearch('');
     addToast(`Note "${newNote.title}" created`, 'success');
     setShowNew(false);
     setDraftTitle('');
@@ -1082,15 +925,12 @@ export function DemoNotesPage({ notes, onCreateNote, onDeleteNote }: {
   };
 
   return (
-    <div className="mx-auto max-w-7xl p-4 sm:p-6">
+    <div className="mx-auto max-w-7xl p-4 demo-sm:p-6">
       <PageHeader
         icon={StickyNote}
-        title="Notes"
-        subtitle="Keep your important notes secure"
-        count={filtered.length}
-        actions={
-          <>
-            <div className="relative w-full sm:w-64">
+        title="Notes" subtitle="Keep your private thoughts and snippets together" count={filtered.length}
+ actions={<><button className="btn-secondary aria-pressed:text-cova-warning" aria-pressed={onlyStarred} onClick={()=>setOnlyStarred(!onlyStarred)}><Star size={16} aria-hidden/>Favorites</button>
+            <div className="relative w-full demo-sm:w-64">
               <Search
                 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-cova-faint"
                 aria-hidden="true"
@@ -1138,10 +978,10 @@ export function DemoNotesPage({ notes, onCreateNote, onDeleteNote }: {
       {filtered.length === 0 ? (
         <EmptyState
           icon={StickyNote}
-          title={search ? 'No notes found' : 'No notes yet'}
+          title={onlyStarred&&!search?'No starred notes':search ? 'No notes found' : 'No notes yet'}
           description={search
             ? `Nothing matches “${search}”. Try a different search term.`
-            : 'Create a note to keep something important close at hand.'}
+            : onlyStarred?'Turn off Favorites and star a note to add it here.':'Create a note to keep something important close at hand.'}
           action={
             search ? (
               <button type="button" onClick={() => setSearch('')} className="btn btn-secondary">Clear search</button>
@@ -1153,7 +993,7 @@ export function DemoNotesPage({ notes, onCreateNote, onDeleteNote }: {
           }
         />
       ) : (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 demo-sm:grid-cols-2 demo-xl:grid-cols-3">
           {filtered.map((n) => (
             <article
               key={n.id}
@@ -1161,7 +1001,7 @@ export function DemoNotesPage({ notes, onCreateNote, onDeleteNote }: {
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3">
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-btn bg-cova-primary/15 text-cova-primary transition duration-200 group-hover:bg-cova-primary/25">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-btn bg-cova-primary/15 text-cova-accent transition duration-200 group-hover:bg-cova-primary/25">
                     <StickyNote className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <h3 className="min-w-0 truncate font-semibold text-cova-text" title={n.title}>{n.title}</h3>
@@ -1178,14 +1018,12 @@ export function DemoNotesPage({ notes, onCreateNote, onDeleteNote }: {
               <p className="line-clamp-4 whitespace-pre-wrap break-words text-sm leading-relaxed text-cova-muted">
                 {n.body || <span className="italic text-cova-faint">Add a note body to capture your thoughts.</span>}
               </p>
-              <div className="mt-3 flex items-center justify-between border-t border-cova-border pt-3">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-cova-border pt-3">
                 <span className="inline-flex items-center gap-1.5 rounded-badge bg-cova-elevated px-2.5 py-1 text-xs font-medium text-cova-muted">
                   <Clock className="h-3 w-3" aria-hidden="true" />
                   Updated {n.updated}
                 </span>
-                <p className="text-xs text-cova-faint">
-                  {n.body ? 'Stored in browser memory; not synced or backed up.' : 'No body yet — add one below.'}
-                </p>
+                <button className="btn-ghost aria-pressed:text-cova-warning" aria-pressed={!!n.favorite} onClick={()=>toggleNote(n.id)}><Star size={16} fill={n.favorite?'currentColor':'none'} aria-hidden/>{n.favorite?'Starred':'Star'}<span className="sr-only">{n.title}</span></button>
               </div>
             </article>
           ))}
@@ -1204,6 +1042,7 @@ export function DemoTasksPage({ tasks, onCreateTask, onToggleTask, onDeleteTask 
   const [statusFilter, setStatusFilter] = React.useState<'all' | 'todo' | 'in_progress' | 'done'>('all');
   const [showNew, setShowNew] = React.useState(false);
   const [draftTitle, setDraftTitle] = React.useState('');
+  const [dueDate, setDueDate] = React.useState('');
   const [draftPriority, setDraftPriority] = React.useState<'low' | 'medium' | 'high'>('medium');
   const [formError, setFormError] = React.useState<string | null>(null);
 
@@ -1225,12 +1064,14 @@ export function DemoTasksPage({ tasks, onCreateTask, onToggleTask, onDeleteTask 
       title: draftTitle.trim(),
       status: 'todo',
       priority: draftPriority,
+      dueDate: dueDate || undefined,
     };
     onCreateTask(newTask);
     addToast(`Task "${newTask.title}" created`, 'success');
     setShowNew(false);
     setDraftTitle('');
     setDraftPriority('medium');
+    setDueDate('');
     setFormError(null);
   };
 
@@ -1238,6 +1079,7 @@ export function DemoTasksPage({ tasks, onCreateTask, onToggleTask, onDeleteTask 
     setShowNew(false);
     setDraftTitle('');
     setDraftPriority('medium');
+    setDueDate('');
     setFormError(null);
   };
 
@@ -1246,7 +1088,7 @@ export function DemoTasksPage({ tasks, onCreateTask, onToggleTask, onDeleteTask 
   const priorityColors = { low: 'bg-cova-success/15 text-cova-success', medium: 'bg-cova-warning/15 text-cova-warning', high: 'bg-cova-danger/15 text-cova-danger' };
 
   return (
-    <div className="mx-auto max-w-7xl p-4 sm:p-6">
+    <div className="mx-auto max-w-7xl p-4 demo-sm:p-6">
       <PageHeader
         icon={ListChecks}
         title="Tasks"
@@ -1254,7 +1096,7 @@ export function DemoTasksPage({ tasks, onCreateTask, onToggleTask, onDeleteTask 
         count={filtered.length}
         actions={
           <>
-            <div className="relative w-full sm:w-64">
+            <div className="relative w-full demo-sm:w-64">
               <Search
                 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-cova-faint"
                 aria-hidden="true"
@@ -1280,7 +1122,7 @@ export function DemoTasksPage({ tasks, onCreateTask, onToggleTask, onDeleteTask 
               <option value="done">Done</option>
             </select>
             <button type="button" onClick={() => setShowNew(true)} className="btn btn-primary">
-              <Plus className="h-4 w-4" aria-hidden="true" /> New
+              <Plus className="h-4 w-4" aria-hidden="true" /> New task
             </button>
           </>
         }
@@ -1298,6 +1140,9 @@ export function DemoTasksPage({ tasks, onCreateTask, onToggleTask, onDeleteTask 
           <Field label="Title" htmlFor="task-title" required>
             <Input id="task-title" value={draftTitle} onChange={(e) => setDraftTitle(e.target.value)} placeholder="What needs to be done?" invalid={!draftTitle.trim()} />
           </Field>
+          <Field label="Due date" htmlFor="task-date" hint="optional">
+            <Input id="task-date" type="date" value={dueDate} onChange={event => setDueDate(event.target.value)} />
+          </Field>
           <Field label="Priority" htmlFor="task-priority">
             <div className="flex gap-2" role="radiogroup" aria-label="Priority">
               {(['low', 'medium', 'high'] as const).map((p) => (
@@ -1310,7 +1155,7 @@ export function DemoTasksPage({ tasks, onCreateTask, onToggleTask, onDeleteTask 
                   onClick={() => setDraftPriority(p)}
                   className={`flex-1 rounded-btn border py-2.5 text-sm font-medium capitalize transition-colors ${
                     draftPriority === p
-                      ? 'border-cova-primary bg-cova-primary/15 text-cova-primary'
+                      ? 'border-cova-primary bg-cova-primary/15 text-cova-accent'
                       : 'border-cova-border bg-cova-bg text-cova-muted hover:border-cova-faint/60 hover:text-cova-text'
                   }`}
                 >
@@ -1356,6 +1201,7 @@ export function DemoTasksPage({ tasks, onCreateTask, onToggleTask, onDeleteTask 
             >
               <button
                 type="button"
+                data-tour={t.status === 'done' ? 'finished-task' : 'tasks'}
                 onClick={() => onToggleTask(t.id)}
                 className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
                   t.status === 'done'
@@ -1444,7 +1290,7 @@ export function DemoFoldersPage({ credentials, notes, tasks, folders, onCreateFo
           : tasks.filter(t => t.folderId === openFolder.id).map(t => ({ id: t.id, icon: ListChecks, title: t.title, subtitle: t.status.replace('_', ' ') }));
 
     return (
-      <div className="mx-auto max-w-4xl p-4 sm:p-6">
+      <div className="mx-auto max-w-4xl p-4 demo-sm:p-6">
         <button
           type="button"
           onClick={onBack}
@@ -1453,11 +1299,11 @@ export function DemoFoldersPage({ credentials, notes, tasks, folders, onCreateFo
           <ChevronLeft className="h-4 w-4" aria-hidden="true" /> Back to Folders
         </button>
         <div className="mb-6 flex items-center gap-3">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-btn border border-cova-border bg-cova-elevated text-cova-primary">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-btn border border-cova-border bg-cova-elevated text-cova-accent">
             <FolderOpen className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <h1 className="truncate text-xl font-bold text-cova-text">{openFolder.name}</h1>
+            <h2 className="truncate text-xl font-bold text-cova-text">{openFolder.name}</h2>
             <p className="text-sm text-cova-muted">
               {countIn(openFolder.id, 'credentials')} credentials · {countIn(openFolder.id, 'notes')} notes · {countIn(openFolder.id, 'tasks')} tasks
             </p>
@@ -1473,7 +1319,7 @@ export function DemoFoldersPage({ credentials, notes, tasks, folders, onCreateFo
               onClick={() => setActiveTab(tab)}
               className={`-mb-px border-b-2 px-4 py-2.5 text-sm font-medium capitalize transition-colors ${
                 activeTab === tab
-                  ? 'border-cova-primary text-cova-primary'
+                  ? 'border-cova-primary text-cova-accent'
                   : 'border-transparent text-cova-muted hover:text-cova-text'
               }`}
             >
@@ -1493,7 +1339,7 @@ export function DemoFoldersPage({ credentials, notes, tasks, folders, onCreateFo
           <ul className="space-y-2">
             {items.map(item => (
               <li key={item.id} className="flex items-center gap-3 rounded-card border border-cova-border bg-cova-surface px-5 py-3">
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-btn bg-cova-primary/10 text-cova-primary">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-btn bg-cova-primary/10 text-cova-accent">
                   <item.icon className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -1509,7 +1355,7 @@ export function DemoFoldersPage({ credentials, notes, tasks, folders, onCreateFo
   }
 
   return (
-    <div className="mx-auto max-w-4xl p-4 sm:p-6">
+    <div className="mx-auto max-w-4xl p-4 demo-sm:p-6">
       <PageHeader
         icon={Folder}
         title="Folders"
@@ -1549,7 +1395,7 @@ export function DemoFoldersPage({ credentials, notes, tasks, folders, onCreateFo
           }
         />
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 demo-sm:grid-cols-2 demo-lg:grid-cols-3">
           {folders.map((f) => {
             const total = countIn(f.id, 'credentials') + countIn(f.id, 'notes') + countIn(f.id, 'tasks');
             return (
@@ -1566,7 +1412,7 @@ export function DemoFoldersPage({ credentials, notes, tasks, folders, onCreateFo
                 }}
                 className="group flex cursor-pointer items-center gap-3 rounded-card border border-cova-border bg-cova-surface p-5 shadow-card transition-colors hover:border-cova-primary/50 hover:bg-cova-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cova-accent"
               >
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-btn bg-cova-primary/15 text-cova-primary">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-btn bg-cova-primary/15 text-cova-accent">
                   <FolderOpen className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -1592,24 +1438,29 @@ export function DemoFoldersPage({ credentials, notes, tasks, folders, onCreateFo
   );
 }
 // Demo Favorites Page
-export function DemoFavoritesPage({ credentials, onToggleFavorite }: {
+export function DemoFavoritesPage({ notes,toggleNote,credentials, onToggleFavorite }: {
+ notes:DemoNote[];
+ toggleNote:(id:string)=>void;
   credentials: DemoCredential[];
   onToggleFavorite: (id: string) => void;
 }) {
   const [search, setSearch] = React.useState('');
   const favs = credentials.filter(c => c.favorite);
+ const starred=notes.filter(n=>n.favorite);
+ const count=favs.length+starred.length;
+ const matching=starred.filter(n=>(n.title+' '+n.body).toLowerCase().includes(search.toLowerCase()));
   const q = search.toLowerCase();
   const shown = favs.filter(c => !q || c.name.toLowerCase().includes(q) || c.username.toLowerCase().includes(q));
 
   return (
-    <div className="mx-auto max-w-7xl p-4 sm:p-6">
+    <div className="mx-auto max-w-7xl p-4 demo-sm:p-6">
       <PageHeader
         icon={Star}
         title="Favorites"
-        subtitle="Your starred credentials"
-        count={favs.length}
+        subtitle="Your starred credentials and notes"
+ count={count}
         actions={
-          <div className="relative w-full sm:w-72">
+          <div className="relative w-full demo-sm:w-72">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-cova-faint"
               aria-hidden="true"
@@ -1626,15 +1477,15 @@ export function DemoFavoritesPage({ credentials, onToggleFavorite }: {
         }
       />
 
-      {shown.length === 0 ? (
-        <EmptyState
-          icon={Star}
-          title={favs.length === 0 ? 'No favorites yet' : 'No favorites found'}
-          description={favs.length === 0
-            ? 'Star any credential on the Credentials screen and it will appear here.'
+      {matching.map(n=><article key={n.id} className="surface-card mb-3 break-words p-4"><h3 className="font-semibold">{n.title}</h3><p className="whitespace-pre-wrap text-sm text-cova-muted">{n.body}</p><button onClick={()=>toggleNote(n.id)} className="btn-ghost mt-2 text-cova-warning"><Star size={16} aria-hidden/>Remove from favorites</button></article>)}
+ {shown.length+matching.length === 0 ? (
+ <EmptyState icon={Star}
+          title={count === 0 ? 'No favorites yet' : 'No favorites found'}
+          description={count === 0
+            ? 'Star a credential or note to add it here.'
             : `Nothing matches “${search}”. Try a different search term.`}
           action={
-            favs.length === 0 ? null : (
+            count === 0 ? null : (
               <button type="button" onClick={() => setSearch('')} className="btn btn-secondary">Clear search</button>
             )
           }
@@ -1644,10 +1495,10 @@ export function DemoFavoritesPage({ credentials, onToggleFavorite }: {
           {shown.map((c) => (
             <article
               key={c.id}
-              className="flex flex-col gap-4 rounded-card border border-cova-border bg-cova-surface p-5 shadow-card transition duration-200 hover:-translate-y-0.5 hover:border-cova-primary/40 hover:shadow-hover sm:flex-row sm:items-center sm:gap-5"
+              className="flex flex-col gap-4 rounded-card border border-cova-border bg-cova-surface p-5 shadow-card transition duration-200 hover:-translate-y-0.5 hover:border-cova-primary/40 hover:shadow-hover demo-sm:flex-row demo-sm:items-center demo-sm:gap-5"
             >
-              <div className="flex min-w-0 items-center gap-3 sm:w-1/3">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-btn bg-cova-primary/15 text-cova-primary transition duration-200 group-hover:bg-cova-primary/25">
+              <div className="flex min-w-0 items-center gap-3 demo-sm:w-1/3">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-btn bg-cova-primary/15 text-cova-accent transition duration-200 group-hover:bg-cova-primary/25">
                   <Key className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
@@ -1655,11 +1506,11 @@ export function DemoFavoritesPage({ credentials, onToggleFavorite }: {
                   <p className="text-xs text-cova-faint">{getDomainFromUrl(c.website) || '—'}</p>
                 </div>
               </div>
-              <div className="flex min-w-0 flex-1 flex-col justify-center gap-2 border-t border-cova-border pt-3 sm:w-1/3">
+              <div className="flex min-w-0 flex-1 flex-col justify-center gap-2 border-t border-cova-border pt-3 demo-sm:w-1/3">
                 <p className="truncate text-sm font-medium text-cova-text" title={c.username}>{c.username}</p>
                 <p className="font-mono text-sm text-cova-muted">{maskPassword(c.password)}</p>
               </div>
-              <div className="flex flex-1 items-center justify-end gap-2 sm:flex-col sm:items-start sm:justify-center">
+              <div className="flex flex-1 items-center justify-end gap-2 demo-sm:flex-col demo-sm:items-start demo-sm:justify-center">
                 <button
                   type="button"
                   onClick={() => onToggleFavorite(c.id)}
@@ -1712,13 +1563,14 @@ export function DemoCalendarPage({ tasks }: { tasks: DemoTask[] }) {
     return map;
   }, [tasks]);
 
+  const monthTasks = calDays.flatMap(day => day ? tasksByDate[localDateKey(day)] ?? [] : []);
   const prev = () => { if (month === 0) { setMonth(11); setYear(y => y - 1); } else setMonth(m => m - 1); };
   const next = () => { if (month === 11) { setMonth(0); setYear(y => y + 1); } else setMonth(m => m + 1); };
   const isToday = (d: Date) => d.toDateString() === today.toDateString();
   const priorityBars = { low: 'bg-cova-success', medium: 'bg-cova-warning', high: 'bg-cova-danger' };
 
   return (
-    <div className="mx-auto max-w-6xl p-4 sm:p-6">
+    <div className="mx-auto max-w-6xl p-4 demo-sm:p-6">
       <PageHeader
         icon={Calendar}
         title="Calendar"
@@ -1741,34 +1593,34 @@ export function DemoCalendarPage({ tasks }: { tasks: DemoTask[] }) {
       <div className="overflow-hidden rounded-card border border-cova-border bg-cova-surface shadow-card">
         <div className="grid grid-cols-7">
           {DAYS.map(d => (
-            <div key={d} className="border-b border-cova-border bg-cova-elevated px-1 py-2 text-center text-[11px] font-semibold uppercase tracking-wide text-cova-faint sm:text-xs sm:py-2.5">
+            <div key={d} className="border-b border-cova-border bg-cova-elevated px-1 py-2 text-center text-[11px] font-semibold uppercase tracking-wide text-cova-faint demo-sm:text-xs demo-sm:py-2.5">
               {d}
             </div>
           ))}
           {calDays.map((day, i) => {
-            if (!day) return <div key={'e' + i} className="min-h-[72px] border-b border-r border-cova-border/50 bg-cova-bg/40 sm:min-h-[112px]" />;
-            const key = day.toISOString().split('T')[0];
+            if (!day) return <div key={'e' + i} className="min-h-[72px] border-b border-r border-cova-border/50 bg-cova-bg/40 demo-sm:min-h-[112px]" />;
+            const key = localDateKey(day);
             const dayTasks = tasksByDate[key] || [];
             return (
               <div
                 key={key}
-                className={`min-h-[72px] border-b border-r border-cova-border/50 p-1.5 transition-colors sm:min-h-[112px] sm:p-2 ${
+                className={`min-h-[72px] border-b border-r border-cova-border/50 px-1 py-1.5 transition-colors demo-sm:min-h-[112px] demo-sm:p-2 ${
                   isToday(day) ? 'bg-cova-primary/10' : 'hover:bg-cova-elevated/40'
                 }`}
               >
                 <span
-                  className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-medium sm:h-7 sm:w-7 ${
+                  className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-medium demo-sm:h-7 demo-sm:w-7 ${
                     isToday(day) ? 'bg-cova-primary text-white' : 'text-cova-muted'
                   }`}
                 >
                   {day.getDate()}
                 </span>
-                <div className="mt-1 hidden space-y-1 sm:block">
+                <div className="mt-1 hidden space-y-1 demo-sm:block">
                   {dayTasks.slice(0, 3).map(t => (
                     <div
                       key={t.id}
-                      className={`truncate rounded px-1.5 py-0.5 text-[11px] font-medium leading-tight text-white ${priorityBars[t.priority]}`}
-                      title={t.title}
+                      className={`truncate rounded px-1.5 py-0.5 text-[11px] font-medium leading-tight text-cova-bg ${priorityBars[t.priority]}`}
+                      title={`${t.title} · ${t.priority} priority`}
                     >
                       {t.title}
                     </div>
@@ -1776,7 +1628,7 @@ export function DemoCalendarPage({ tasks }: { tasks: DemoTask[] }) {
                   {dayTasks.length > 3 && <div className="px-1.5 text-[11px] text-cova-faint">+{dayTasks.length - 3} more</div>}
                 </div>
                 {dayTasks.length > 0 && (
-                  <div className="mt-1 flex justify-center gap-1 sm:hidden" aria-label={`${dayTasks.length} task(s)`}>
+                  <div className="mt-1 flex justify-center gap-1 demo-sm:hidden" aria-label={`${dayTasks.length} task(s)`}>
                     {dayTasks.slice(0, 3).map(t => (
                       <span key={t.id} className={`h-1.5 w-1.5 rounded-full ${priorityBars[t.priority]}`} />
                     ))}
@@ -1788,6 +1640,11 @@ export function DemoCalendarPage({ tasks }: { tasks: DemoTask[] }) {
         </div>
       </div>
 
+      <ul className="mt-3 space-y-2 text-sm demo-sm:hidden">
+        {monthTasks.map(task => <li key={task.id} className="break-words">
+          <span className="text-cova-muted">{task.dueDate} · {task.priority} priority</span> · {task.title}
+        </li>)}
+      </ul>
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-cova-muted">
         <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-cova-success" aria-hidden="true" /> Low priority</span>
         <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-cova-warning" aria-hidden="true" /> Medium priority</span>
@@ -1816,71 +1673,53 @@ export function DemoSchedulePage({ tasks }: { tasks: DemoTask[] }) {
   const prevWeek = () => { const d = new Date(weekStart); d.setDate(d.getDate() - 7); setWeekStart(d); };
   const nextWeek = () => { const d = new Date(weekStart); d.setDate(d.getDate() + 7); setWeekStart(d); };
   const isToday = (d: Date) => d.toDateString() === today.toDateString();
-  const isPast = (d: Date) => d < new Date(today.toDateString());
-  const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const weekdays = days.map(day => ({
+    day, items: tasks.filter(task => task.dueDate === localDateKey(day)),
+  }));
 
   return (
-    <div className="p-4 sm:p-6 max-w-full mx-auto overflow-x-auto">
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-xl font-bold text-cova-text flex items-center gap-2">
-            <Clock className="w-5 h-5 text-cova-primary" aria-hidden="true" /> Schedule
-          </h1>
-          <p className="text-sm text-cova-muted mt-1">Weekly overview of your tasks</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <button type="button" onClick={prevWeek} className="p-2 rounded-btn text-cova-muted hover:bg-cova-elevated hover:text-cova-text transition-colors" aria-label="Previous week">
-            <ChevronLeft className="w-4 h-4" />
-          </button>
-          <span className="text-sm font-medium text-cova-text whitespace-nowrap">
+    <div className="mx-auto max-w-5xl p-4 demo-sm:p-6">
+      <PageHeader icon={Clock} title="Schedule" subtitle="Weekly overview of your tasks"
+        actions={<div className="flex w-full items-center justify-between gap-1">
+          <button className="icon-btn shrink-0" onClick={prevWeek} aria-label="Previous week"><ChevronLeft /></button>
+          <span className="text-center text-sm font-medium" aria-live="polite">
             {days[0].toLocaleDateString()} – {days[6].toLocaleDateString()}
           </span>
-          <button type="button" onClick={nextWeek} className="p-2 rounded-btn text-cova-muted hover:bg-cova-elevated hover:text-cova-text transition-colors" aria-label="Next week">
-            <ChevronRight className="w-4 h-4" />
-          </button>
-        </div>
-      </div>
-
-      <div className="rounded-card border border-cova-border bg-cova-surface shadow-card overflow-hidden">
-        <div className="grid" style={{ gridTemplateColumns: '64px repeat(7, minmax(120px, 1fr))' }}>
-          <div className="border-b border-r border-cova-border" />
-          {days.map(d => (
-            <div key={d.toISOString()} className={`px-2 py-3 text-center border-b border-r border-cova-border ${isToday(d) ? 'bg-cova-primary/5' : ''}`}>
-              <div className="text-xs font-semibold text-cova-faint uppercase">{DAY_NAMES[d.getDay()]}</div>
-              <div className={`text-lg font-bold mt-0.5 ${isToday(d) ? 'text-cova-primary' : isPast(d) ? 'text-cova-faint' : 'text-cova-text'}`}>{d.getDate()}</div>
-            </div>
-          ))}
-          {Array.from({ length: 15 }, (_, i) => i + 6).map(h => (
-            <React.Fragment key={h}>
-              <div className="px-2 py-2 text-xs text-cova-faint text-right border-r border-cova-border">
-                {h > 12 ? h - 12 + 'pm' : h === 12 ? '12pm' : h + 'am'}
+          <button className="icon-btn shrink-0" onClick={nextWeek} aria-label="Next week"><ChevronRight /></button>
+        </div>} />
+      {weekdays.every(entry => !entry.items.length) ?
+        <EmptyState icon={Clock} title="No tasks this week" description="Add a due date in Tasks to see it here." /> :
+        <ul className="divide-y divide-cova-border rounded-card border border-cova-border bg-cova-surface">
+          {weekdays.map(({ day, items }) => (
+            <li key={localDateKey(day)} className="grid gap-2 p-4 demo-sm:grid-cols-[8rem_1fr]">
+              <h3 className="text-sm font-semibold">
+                {day.toLocaleDateString('en-US', {weekday:'short', month:'short',day:'numeric'})}
+                {isToday(day) && <span className="ml-2 text-cova-accent">Today</span>}
+              </h3>
+              <div className="space-y-2 text-sm">
+                {items.length === 0 && <p className="text-cova-faint">No tasks</p>}
+                {items.map(task => <p key={task.id} className="break-words">{task.title} · <span className="text-cova-muted">
+                  {task.status === 'done' ? 'Completed' : task.status === 'todo' ? 'To do' : 'In progress'}
+                </span></p>)}
               </div>
-              {days.map(d => {
-                const key = d.toISOString().split('T')[0];
-                const dayTasks = tasks.filter(t => t.dueDate && t.dueDate.split('T')[0] === key).slice(0, 2);
-                return (
-                  <div key={h + '-' + key} className="min-h-[52px] border-b border-r border-cova-border/50 p-1">
-                    {dayTasks.map(t => (
-                      <div key={t.id} className={`text-[10px] px-1 py-0.5 rounded mb-0.5 truncate ${t.status === 'done' ? 'bg-cova-success/20 text-cova-success line-through' : 'bg-cova-primary/20 text-cova-primary'}`}>
-                        {t.title}
-                      </div>
-                    ))}
-                  </div>
-                );
-              })}
-            </React.Fragment>
+            </li>
           ))}
-        </div>
-      </div>
+        </ul>
+      }
     </div>
   );
 }
 // Demo Password Generator Page
-export function DemoGeneratorPage() {
-  const [length, setLength] = React.useState(16);
+export function DemoGeneratorPage({onUse}:{onUse:(value:string)=>void}) {
+  const [length, setLength] = React.useState(20);
   const [options, setOptions] = React.useState({ uppercase: true, lowercase: true, numbers: true, symbols: true });
   const [password, setPassword] = React.useState('');
   const [copied, setCopied] = React.useState(false);
+  React.useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(false), 2000);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
 
   const generate = React.useCallback(() => {
     let charset = '';
@@ -1895,6 +1734,7 @@ export function DemoGeneratorPage() {
     for (let i = 0; i < length; i++) {
       result += charset[array[i] % charset.length];
     }
+    setCopied(false);
     setPassword(result);
   }, [length, options]);
 
@@ -1907,31 +1747,35 @@ export function DemoGeneratorPage() {
     if (length >= 16) score++;
     if (options.uppercase && options.lowercase) score++;
     if (options.numbers || options.symbols) score++;
-    return { score, label: ['Very Weak', 'Weak', 'Fair', 'Strong', 'Very Strong'][Math.min(score, 4)], color: ['#EF4444', '#F97316', '#F97316', '#22C55E', '#22C55E'][Math.min(score, 4)] };
+    return { score, label: ['Very weak', 'Weak', 'Fair', 'Strong', 'Very strong'][score - 1],
+      color: 'rgb(var(--cova-' + (score <= 2 ? 'danger' : score === 3 ? 'warning' : 'success') + '-rgb))' };
   }, [length, options]);
 
   const handleCopy = async () => {
-    await navigator.clipboard.writeText(password);
-    setCopied(true);
-    addToast('Password copied to clipboard', 'success');
-    setTimeout(() => setCopied(false), 2000);
+    try {
+      await navigator.clipboard.writeText(password);
+      setCopied(true);
+      addToast('Sample password copied.', 'success');
+    } catch {
+      addToast('Clipboard unavailable. Select the password to copy it manually.', 'error');
+    }
   };
 
   return (
-    <div className="p-4 sm:p-6 max-w-3xl mx-auto">
+    <div className="p-4 demo-sm:p-6 max-w-3xl mx-auto">
       <div className="mb-8">
-        <h1 className="text-xl font-bold text-cova-text flex items-center gap-2">
-          <KeyRound className="w-5 h-5 text-cova-primary" /> Password Generator
-        </h1>
-        <p className="text-sm text-cova-muted mt-1">Create strong, secure passwords in seconds</p>
+        <h2 className="text-xl font-bold text-cova-text flex items-center gap-2">
+          <KeyRound className="w-5 h-5 text-cova-accent" /> Password Generator
+        </h2>
+        <p className="text-sm text-cova-muted mt-1">Try the generator with sample passwords. Use the installed app for real accounts.</p>
       </div>
 
       <div className="rounded-card border border-cova-border bg-cova-surface p-6 shadow-card mb-6">
-        <div className="relative mb-4">
-          <div className="w-full px-4 py-4 bg-cova-bg rounded-btn border border-cova-border text-center font-mono text-xl font-semibold text-cova-text break-all select-all" role="status" aria-live="polite" aria-label="Generated password">
+        <div className="mb-4 flex flex-col items-center gap-2 demo-sm:flex-row">
+          <div className="min-w-0 w-full px-4 py-4 bg-cova-bg rounded-btn border border-cova-border text-center font-mono text-xl font-semibold text-cova-text break-all select-all" role="status" aria-live="polite" aria-label="Generated password">
             {password}
           </div>
-          <div className="absolute right-2 top-2 flex gap-1">
+          <div className="flex shrink-0 gap-1">
             <button type="button" onClick={handleCopy} className={`p-2 rounded-btn transition-colors ${copied ? 'bg-cova-success text-white' : 'bg-cova-surface border border-cova-border text-cova-muted hover:bg-cova-elevated hover:text-cova-text'}`} aria-label="Copy password">
               <Copy className="w-4 h-4" />
             </button>
@@ -1955,26 +1799,27 @@ export function DemoGeneratorPage() {
 
       <div className="rounded-card border border-cova-border bg-cova-surface p-6 shadow-card mb-6 space-y-6">
         <div>
-          <label className="label">Password Length: {length}</label>
-          <input type="range" min={8} max={64} step={1} value={length} onChange={(e) => setLength(Number(e.target.value))} className="w-full accent-cova-primary" />
+          <label htmlFor="demo-length" className="label">Password length · {length}</label>
+          <input id="demo-length" type="range" min={8} max={64} step={1} value={length} onChange={(e) => setLength(Number(e.target.value))} className="w-full accent-cova-primary" />
         </div>
         <div>
           <h3 className="text-xs font-semibold text-cova-faint uppercase tracking-wider mb-3">Character Types</h3>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid gap-3 demo-sm:grid-cols-2">
             {([
               { key: 'uppercase' as const, label: 'Uppercase (A-Z)' },
               { key: 'lowercase' as const, label: 'Lowercase (a-z)' },
               { key: 'numbers' as const, label: 'Numbers (0-9)' },
               { key: 'symbols' as const, label: 'Symbols (!@#)' },
             ]).map(({ key, label }) => (
-              <label key={key} className={`flex items-center gap-3 px-4 py-2.5 rounded-btn border transition-colors cursor-pointer ${options[key] ? 'border-cova-primary bg-cova-primary/10 text-cova-primary' : 'border-cova-border hover:border-cova-primary/50 bg-cova-bg text-cova-text'}`}>
-                <input type="checkbox" checked={options[key]} onChange={() => setOptions(prev => ({ ...prev, [key]: !prev[key] }))} className="w-4 h-4 rounded border-cova-border accent-cova-primary" />
+              <label key={key} className={`flex items-center gap-3 px-4 py-2.5 rounded-btn border transition-colors cursor-pointer ${options[key] ? 'border-cova-primary bg-cova-primary/10 text-cova-accent' : 'border-cova-border hover:border-cova-primary/50 bg-cova-bg text-cova-text'}`}>
+                <input type="checkbox" disabled={options[key] && Object.values(options).filter(Boolean).length === 1} checked={options[key]} onChange={() => setOptions(prev => ({ ...prev, [key]: !prev[key] }))} className="w-4 h-4 rounded border-cova-border accent-cova-primary" />
                 <span className="text-sm font-medium">{label}</span>
               </label>
             ))}
           </div>
         </div>
       </div>
+ <button type="button" disabled={!password} onClick={()=>onUse(password)} className="btn-primary mt-5 w-full"><Plus size={18} aria-hidden/>Use in new credential</button>
     </div>
   );
 }
@@ -1983,15 +1828,15 @@ export function DemoActivityPage({ activity }: { activity: DemoActivity[] }) {
   const typeIcons: Record<DemoActivityType, React.ComponentType<{ className?: string; style?: React.CSSProperties }>> = { credentials: Key, notes: StickyNote, tasks: ListChecks, wallet: Wallet, savings: PiggyBank };
   const typeColors: Record<DemoActivityType, string> = { credentials: '#EF4444', notes: '#22C55E', tasks: '#F97316', wallet: '#22C55E', savings: '#7C3AED' };
 
-  const sorted = [...activity].sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+  const sorted = [...activity].reverse();
 
   return (
-    <div className="p-4 sm:p-6 max-w-4xl mx-auto">
+    <div className="p-4 demo-sm:p-6 max-w-4xl mx-auto">
       <div className="mb-6">
-        <h1 className="text-xl font-bold text-cova-text flex items-center gap-2">
-          <Activity className="w-5 h-5 text-cova-primary" aria-hidden="true" /> Activity Log
+        <h2 className="text-xl font-bold text-cova-text flex items-center gap-2">
+          <Activity className="w-5 h-5 text-cova-accent" aria-hidden="true" /> Activity Log
           <span className="ml-2 px-2 py-0.5 rounded-full bg-cova-surface border border-cova-border text-xs font-medium text-cova-muted">{activity.length}</span>
-        </h1>
+        </h2>
         <p className="text-sm text-cova-muted mt-1">Recent actions across your vault</p>
       </div>
 
@@ -2035,7 +1880,7 @@ export function DemoSettingsPage() {
     { id: 'account' as const, title: 'Account', subtitle: 'Update your profile, avatar, and master password.', icon: Shield },
     { id: 'appearance' as const, title: 'Appearance', subtitle: 'Customize the look and feel of Cova.', icon: Settings },
     { id: 'language' as const, title: 'Language', subtitle: 'Set your preferred language and region.', icon: Globe },
-    { id: 'security' as const, title: 'Security & 2FA', subtitle: 'Protect your vault with two-factor authentication.', icon: Lock },
+    { id: 'security' as const, title: 'Security', subtitle: 'Explore vault settings.', icon: Lock },
     { id: 'data' as const, title: 'Backup & Export', subtitle: 'Manage your encrypted backups and exports.', icon: HardDrive },
     { id: 'diagnostics' as const, title: 'Diagnostics', subtitle: 'Persistence probe, build identity, and native storage inspection.', icon: Thermometer },
   ];
@@ -2044,24 +1889,24 @@ export function DemoSettingsPage() {
 
   return (
     <div className="flex-1 overflow-auto">
-      <div className="p-4 sm:p-6 max-w-3xl mx-auto">
+      <div className="p-4 demo-sm:p-6 max-w-3xl mx-auto">
         <div className="mb-6">
-          <h1 className="text-xl font-bold text-cova-text">{active?.title}</h1>
+          <h2 className="text-xl font-bold text-cova-text">{active?.title}</h2>
           <p className="text-sm text-cova-muted mt-1">{active?.subtitle}</p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+        <div className="grid grid-cols-1 demo-sm:grid-cols-2 gap-3 mb-6">
           {sections.map(s => (
             <button
               key={s.id}
               type="button"
               onClick={() => setActiveSection(s.id)}
-              className={`flex items-center gap-3 px-4 py-3 rounded-card border transition-colors text-left ${activeSection === s.id ? 'border-cova-primary bg-cova-primary/10 text-cova-primary' : 'border-cova-border bg-cova-surface text-cova-text hover:border-cova-primary/50'}`}
+              className={`flex items-center gap-3 px-4 py-3 rounded-card border transition-colors text-left ${activeSection === s.id ? 'border-cova-primary bg-cova-primary/10 text-cova-accent' : 'border-cova-border bg-cova-surface text-cova-text hover:border-cova-primary/50'}`}
             >
               <s.icon className="w-5 h-5 flex-shrink-0" />
               <div>
                 <p className="text-sm font-medium">{s.title}</p>
-                <p className="text-xs text-cova-faint truncate">{s.subtitle}</p>
+                <p className="text-xs text-cova-faint">{s.subtitle}</p>
               </div>
             </button>
           ))}
@@ -2079,83 +1924,27 @@ export function DemoSettingsPage() {
 
 // Demo Lock Page
 export function DemoLockPage({ onUnlock }: { onUnlock: () => void }) {
-  const [password, setPassword] = React.useState('');
-  const [showPassword, setShowPassword] = React.useState(false);
-  const [error, setError] = React.useState<string | null>(null);
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!password.trim()) {
-      setError('Please enter a password');
-      return;
-    }
-    onUnlock();
-  };
-
   return (
-    <div className="min-h-[60vh] flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <div className="w-16 h-16 rounded-full bg-cova-primary/15 flex items-center justify-center mx-auto mb-4">
-            <Lock className="w-8 h-8 text-cova-primary" />
-          </div>
-          <h1 className="text-2xl font-bold text-cova-text">Cova Vault</h1>
-          <p className="text-sm text-cova-muted mt-1">Enter your master password to unlock</p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="rounded-card border border-cova-border bg-cova-surface p-6 shadow-card space-y-4">
-          <div>
-            <label className="label">Master Password</label>
-            <div className="relative">
-              <Input
-                type={showPassword ? 'text' : 'password'}
-                value={password}
-                onChange={(e) => { setPassword(e.target.value); setError(null); }}
-                placeholder="Enter password"
-                autoFocus
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-cova-muted hover:text-cova-text transition-colors"
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-              >
-                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              </button>
-            </div>
-            {error && <p className="mt-1 text-xs text-cova-danger">{error}</p>}
-          </div>
-
-          <button
-            type="submit"
-            className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold rounded-btn text-white bg-cova-primary hover:bg-cova-primaryHover transition"
-          >
-            <Lock className="w-4 h-4" /> Unlock Vault
-          </button>
-
-          <div className="text-center">
-            <p className="text-xs text-cova-faint">
-              Demo mode: any non-empty password unlocks this preview. No real authentication is performed.
-            </p>
-          </div>
-        </form>
-
-        <div className="mt-6 text-center">
-          <p className="text-xs text-cova-faint">AES-256 · Local-only · No cloud sync</p>
-        </div>
-      </div>
+    <div className="mx-auto flex min-h-[48vh] max-w-sm flex-col items-center justify-center gap-4 text-center">
+      <Lock aria-hidden="true" className="h-10 w-10 text-cova-accent" />
+      <h1 className="text-2xl font-bold">Demo locked</h1>
+      <p className="text-cova-muted">
+        This preview pauses your sample session. Only the installed app asks for a master password to unlock.
+      </p>
+      <button autoFocus className="btn btn-primary" onClick={onUnlock}>Unlock demo</button>
     </div>
   );
 }
+
 // Demo About Page
 export function DemoAboutPage() {
   return (
-    <div className="p-4 sm:p-6 max-w-3xl mx-auto">
+    <div className="p-4 demo-sm:p-6 max-w-3xl mx-auto">
       <div className="mb-8 text-center">
         <div className="w-20 h-20 rounded-full bg-cova-primary/15 flex items-center justify-center mx-auto mb-4">
-          <Shield className="w-10 h-10 text-cova-primary" />
+          <Shield className="w-10 h-10 text-cova-accent" />
         </div>
-        <h1 className="text-2xl font-bold text-cova-text">Cova Vault</h1>
+        <h2 className="text-2xl font-bold text-cova-text">Cova Vault</h2>
         <p className="text-sm text-cova-muted mt-1">Your secure digital vault</p>
       </div>
 
@@ -2163,28 +1952,26 @@ export function DemoAboutPage() {
         <h2 className="text-sm font-semibold text-cova-text mb-3">About</h2>
         <p className="text-sm text-cova-muted leading-relaxed">
           Cova Vault is a privacy-focused password manager and digital vault for Android.
-          All data is encrypted locally on your device using AES-256 encryption.
-          No cloud sync, no tracking, no data collection.
+          It keeps credentials, notes, tasks and finances together on your device.
         </p>
       </div>
 
       <div className="rounded-card border border-cova-border bg-cova-surface p-6 shadow-card mb-4">
         <h2 className="text-sm font-semibold text-cova-text mb-3">Features</h2>
         <ul className="space-y-2 text-sm text-cova-muted">
-          <li className="flex items-center gap-2"><Key className="w-4 h-4 text-cova-primary" /> Credential management</li>
-          <li className="flex items-center gap-2"><Wallet className="w-4 h-4 text-cova-primary" /> Wallet & expense tracking</li>
-          <li className="flex items-center gap-2"><StickyNote className="w-4 h-4 text-cova-primary" /> Secure notes</li>
-          <li className="flex items-center gap-2"><ListChecks className="w-4 h-4 text-cova-primary" /> Task management</li>
-          <li className="flex items-center gap-2"><PiggyBank className="w-4 h-4 text-cova-primary" /> Savings goals</li>
-          <li className="flex items-center gap-2"><KeyRound className="w-4 h-4 text-cova-primary" /> Password generator</li>
+          <li className="flex items-center gap-2"><Key className="w-4 h-4 text-cova-accent" /> Credential management</li>
+          <li className="flex items-center gap-2"><Wallet className="w-4 h-4 text-cova-accent" /> Wallet & expense tracking</li>
+          <li className="flex items-center gap-2"><StickyNote className="w-4 h-4 text-cova-accent" /> Secure notes</li>
+          <li className="flex items-center gap-2"><ListChecks className="w-4 h-4 text-cova-accent" /> Task management</li>
+          <li className="flex items-center gap-2"><PiggyBank className="w-4 h-4 text-cova-accent" /> Savings goals</li>
+          <li className="flex items-center gap-2"><KeyRound className="w-4 h-4 text-cova-accent" /> Password generator</li>
         </ul>
       </div>
 
       <div className="rounded-card border border-cova-border bg-cova-surface p-6 shadow-card mb-4">
         <h2 className="text-sm font-semibold text-cova-text mb-3">Security</h2>
         <p className="text-sm text-cova-muted leading-relaxed">
-          All data is stored locally on your device and encrypted with AES-256.
-          The master password never leaves your device. No accounts, no cloud, no tracking.
+          The Android app encrypts vault records on your device. This browser preview only simulates the app. Never use it for real passwords.
         </p>
       </div>
 
@@ -2195,7 +1982,7 @@ export function DemoAboutPage() {
         </p>
         <div className="mt-3">
           <a href="https://github.com/Shimizu019/cova-vault" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-4 py-2 rounded-btn border border-cova-border bg-cova-bg text-cova-text text-sm font-medium hover:border-cova-primary/50 transition">
-            <GithubIcon className="w-4 h-4" /> GitHub
+            <GitHubIcon className="w-4 h-4" /> GitHub
           </a>
         </div>
       </div>
@@ -2204,14 +1991,5 @@ export function DemoAboutPage() {
         This is an interactive demo. All data is fictional and resets on refresh.
       </p>
     </div>
-  );
-}
-
-// Simple GitHub icon component
-function GithubIcon({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.35.77 1.05.77 2.12 0 1.53-.01 2.76-.01 3.14 0 .3.2.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
-    </svg>
   );
 }
