@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router-dom';
+import { Outlet, ScrollRestoration } from 'react-router-dom';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 import { useScrollReveal } from '../hooks/useScrollReveal';
@@ -17,6 +17,7 @@ function MainLayout() {
       <main id="main" className="flex-1">
         <Outlet />
       </main>
+      <ScrollRestoration />
       <Footer />
     </div>
   );
