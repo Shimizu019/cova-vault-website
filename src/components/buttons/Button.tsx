@@ -14,7 +14,7 @@ interface ButtonProps {
 }
 
 const base =
-  'inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-btn font-semibold transition-colors';
+  'inline-flex min-h-[44px] items-center justify-center gap-2 py-2 text-center rounded-btn font-semibold transition-colors';
 const variants: Record<Variant, string> = {
   primary: 'bg-cova-primary text-white shadow-card hover:bg-cova-hover',
   secondary:
