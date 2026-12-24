@@ -1,24 +1,23 @@
 import type { Feature } from '../../types';
 import { moduleMeta } from '../../data/moduleMeta';
 
-/**
- * Module tile: tinted Lucide icon, name, and a one-line description
- * condensed from the module's existing copy.
- */
-function ModuleTile({ feature }: { feature: Feature }) {
-  const meta = moduleMeta[feature.key];
-  const Icon = meta.icon;
-  return (
-    <li className="group flex items-start gap-3.5 rounded-card border border-cova-border bg-cova-bg p-4 shadow-card transition-colors duration-200 hover:border-cova-primary/40 hover:shadow-hover">
-      <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-btn ${meta.tint}`} aria-hidden="true">
-        <Icon className="h-[18px] w-[18px]" />
-      </span>
-      <div className="min-w-0">
-        <p className="text-sm font-semibold text-cova-text">{feature.name}</p>
-        <p className="mt-1 text-xs leading-relaxed text-cova-muted">{meta.line}</p>
-      </div>
-    </li>
-  );
+interface Props {
+  feature: Feature;
+  selected: boolean;
+  onSelect: () => void;
 }
 
-export default ModuleTile;
+export default function ModuleTile({ feature, selected, onSelect }: Props) {
+  const { icon: Icon, tint } = moduleMeta[feature.key];
+  return (
+    <button
+      aria-pressed={selected}
+      aria-controls="feature-preview"
+      onClick={onSelect}
+      className="flex min-h-12 items-center gap-3 rounded-btn border border-cova-border bg-cova-surface px-3 py-2.5 text-left text-sm font-medium transition-colors hover:border-cova-accent aria-pressed:border-cova-accent aria-pressed:bg-cova-primary/15 aria-pressed:font-semibold"
+    >
+      <Icon aria-hidden="true" className={`h-5 w-5 shrink-0 !bg-transparent !ring-0 ${tint}`} />
+      {feature.name}
+    </button>
+  );
+}
