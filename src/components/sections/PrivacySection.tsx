@@ -1,60 +1,45 @@
+import { Link } from 'react-router-dom';
+import { HardDrive, LockKeyhole, Archive, ArrowRight } from 'lucide-react';
 import Container from '../common/Container';
-import SectionHeading from '../common/SectionHeading';
-import Button from '../buttons/Button';
-import { HardDrive, ShieldOff, UserX } from 'lucide-react';
 
 const points = [
   {
-    title: 'No website account',
-    body: 'You do not need to register, sign in, or create a profile to read about Cova Vault or download the Android release.',
-    icon: UserX,
-    tint: 'text-sky-400 light:text-sky-600 bg-sky-500/10 ring-1 ring-inset ring-sky-500/30',
-  },
-  {
-    title: 'Described as local-first',
-    body: 'The Android project describes client-side persistence with no backend required. Specific guarantees stay unclaimed until verified.',
+    title: 'Available offline',
+    text: 'Your records live on your device. No website account is needed.',
     icon: HardDrive,
-    tint: 'text-violet-400 light:text-violet-600 bg-violet-500/10 ring-1 ring-inset ring-violet-500/30',
   },
   {
-    title: 'This site cannot reach your vault',
-    body: 'The website only presents public product information and links to official GitHub Releases.',
-    icon: ShieldOff,
-    tint: 'text-amber-400 light:text-amber-600 bg-amber-500/10 ring-1 ring-inset ring-amber-500/30',
+    title: 'Encrypted storage',
+    text: 'Set your own master password before adding private records.',
+    icon: LockKeyhole,
+  },
+  {
+    title: 'Manual backups',
+    text: 'Export an encrypted file before changing phones. There is no cloud backup.',
+    icon: Archive,
   },
 ];
 
-function PrivacySection() {
+export default function PrivacySection() {
   return (
-    <section className="border-b border-cova-border bg-cova-surface py-16 lg:py-20">
-      <Container>
-        <SectionHeading
-          eyebrow="Privacy"
-          title="A factual privacy approach"
-          subtitle="The facts below are drawn from what the Android project documents."
-        />
-        <div className="mt-10 grid gap-5 md:grid-cols-3">
-          {points.map((point) => (
-            <article key={point.title} className="rounded-card border border-cova-border bg-cova-elevated p-6 shadow-card">
-              <span
-                className={`flex h-10 w-10 items-center justify-center rounded-btn ${point.tint}`}
-                aria-hidden="true"
-              >
-                <point.icon className="h-[18px] w-[18px]" />
-              </span>
-              <h3 className="mt-4 text-base font-semibold text-cova-text">{point.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-cova-muted">{point.body}</p>
-            </article>
-          ))}
-        </div>
-        <div className="mt-8 flex justify-center">
-          <Button to="/security" variant="secondary">
-            Read the Security page
-          </Button>
-        </div>
+    <section className="border-b border-cova-border" aria-label="Privacy and security">
+      <Container className="grid items-start gap-6 py-7 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto]">
+        {points.map(({ title, text, icon: Icon }) => (
+          <div className="flex gap-3" key={title}>
+            <Icon aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-cova-accent" />
+            <div>
+              <h2 className="text-base font-semibold">{title}</h2>
+              <p className="mt-1 text-sm text-cova-muted">{text}</p>
+            </div>
+          </div>
+        ))}
+        <Link
+          to="/security"
+          className="inline-flex min-h-11 items-center gap-2 self-center text-sm font-semibold text-cova-accent hover:underline"
+        >
+          Security &amp; limitations <ArrowRight aria-hidden="true" className="h-4 w-4" />
+        </Link>
       </Container>
     </section>
   );
 }
-
-export default PrivacySection;
