@@ -6,16 +6,16 @@
   color-scheme: dark;
 
   /* Dark theme (default) — Cova Vault palette */
-  --cova-bg: #07111f;
-  --cova-surface: #0d1b2a;
-  --cova-elevated: #12263a;
-  --cova-primary: #2f80ff;
-  --cova-primary-hover: #256fe0;
-  --cova-accent: #3fa9ff;
-  --cova-text: #f5f9ff;
-  --cova-muted: #a5b8cb;
-  --cova-faint: #8296ab;
-  --cova-border: #20364d;
+  --cova-bg: #0c0e14;
+  --cova-surface: #131621;
+  --cova-elevated: #1c2030;
+  --cova-primary: #7839e8;
+  --cova-primary-hover: #662acb;
+  --cova-accent: #b396ff;
+  --cova-text: #f8f9fc;
+  --cova-muted: #b5bdcd;
+  --cova-faint: #99a3b7;
+  --cova-border: #303547;
   --cova-violet: #8b5cf6;
   --cova-violet-rgb: 139 92 246;
 
@@ -26,16 +26,16 @@
   --gradient-border: linear-gradient(135deg, rgba(47, 128, 255, 0.55), rgba(139, 92, 246, 0.35) 45%, rgba(47, 128, 255, 0.1));
 
   /* RGB triplets so Tailwind can apply alpha modifiers */
-  --cova-bg-rgb: 7 17 31;
-  --cova-surface-rgb: 13 27 42;
-  --cova-elevated-rgb: 18 38 58;
-  --cova-primary-rgb: 47 128 255;
-  --cova-primary-hover-rgb: 37 111 224;
-  --cova-accent-rgb: 63 169 255;
-  --cova-text-rgb: 245 249 255;
-  --cova-muted-rgb: 165 184 203;
-  --cova-faint-rgb: 130 150 171;
-  --cova-border-rgb: 32 54 77;
+  --cova-bg-rgb: 12 14 20;
+  --cova-surface-rgb: 19 22 33;
+  --cova-elevated-rgb: 28 32 48;
+  --cova-primary-rgb: 120 57 232;
+  --cova-primary-hover-rgb: 102 42 203;
+  --cova-accent-rgb: 179 150 255;
+  --cova-text-rgb: 248 249 252;
+  --cova-muted-rgb: 181 189 205;
+  --cova-faint-rgb: 153 163 183;
+  --cova-border-rgb: 48 53 71;
   --cova-success-rgb: 53 208 127;
   --cova-warning-rgb: 245 185 66;
   --cova-danger-rgb: 255 92 108;
@@ -57,9 +57,9 @@ html.light {
   --cova-bg: #f5f8fc;
   --cova-surface: #ffffff;
   --cova-elevated: #eaf0f7;
-  --cova-primary: #1f6fe6;
-  --cova-primary-hover: #185ec7;
-  --cova-accent: #175fd0;
+  --cova-primary: #692bd4;
+  --cova-primary-hover: #5822b6;
+  --cova-accent: #6027b9;
   --cova-text: #0f1c2e;
   --cova-muted: #516273;
   --cova-faint: #55677c;
@@ -76,13 +76,16 @@ html.light {
   --cova-bg-rgb: 245 248 252;
   --cova-surface-rgb: 255 255 255;
   --cova-elevated-rgb: 234 240 247;
-  --cova-primary-rgb: 31 111 230;
-  --cova-primary-hover-rgb: 24 94 199;
-  --cova-accent-rgb: 23 95 208;
+  --cova-primary-rgb: 105 43 212;
+  --cova-primary-hover-rgb: 88 34 182;
+  --cova-accent-rgb: 96 39 185;
   --cova-text-rgb: 15 28 46;
   --cova-muted-rgb: 81 98 115;
   --cova-faint-rgb: 85 103 124;
   --cova-border-rgb: 215 224 234;
+  --cova-success-rgb: 8 111 76;
+  --cova-warning-rgb: 139 76 3;
+  --cova-danger-rgb: 179 30 56;
 
   --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.06);
   --shadow-hover: 0 12px 32px -16px rgba(15, 23, 42, 0.18);
@@ -132,15 +135,19 @@ h2 {
 }
 
 @layer components {
-  /* ------------------------------------------------------------------
-   * Interactive `/demo` application-shell primitives.
-   * These class names are used exclusively by the demo preview so the
-   * marketing pages are unaffected. Every value resolves to an existing
-   * `cova-*` design token so dark/light themes stay in sync.
-   * ------------------------------------------------------------------ */
+  .page-spacing {
+    @apply py-10 sm:py-12 lg:py-16;
+  }
 
-  /* Text fields, selects, and textareas inside the demo app shell.
-   * Width is intentionally left to the caller so `w-auto` selects still work. */
+  .section-kicker {
+    @apply text-sm font-semibold uppercase tracking-wider text-cova-accent;
+  }
+
+  .panel-icon {
+    @apply grid h-11 w-11 shrink-0 place-items-center rounded-btn bg-cova-primary/10 text-cova-accent;
+  }
+
+  /* Shared form controls. The caller chooses the field width. */
   .input {
     @apply block rounded-btn border border-cova-border bg-cova-bg px-3 py-2.5 text-sm leading-normal text-cova-text transition-colors placeholder:text-cova-faint;
   }
@@ -193,15 +200,35 @@ h2 {
     @apply bg-cova-elevated/50;
   }
 
+  /* Keep credential actions in reach inside both the phone preview and narrow screens. */
+  @container screen (width < 48rem) {
+    .table.credential-list,
+    .credential-list tbody {
+      display: block;
+    }
+    .credential-list thead {
+      @apply sr-only;
+    }
+    .credential-row {
+      @apply block border-b border-cova-border px-3 py-2 last:border-0;
+    }
+    .credential-list tbody td {
+      @apply block border-0 px-0 py-1;
+    }
+    .credential-list tbody td span {
+      @apply max-w-full;
+    }
+  }
+
   /* Buttons shared by the demo screens. */
   .btn {
-    @apply inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-2 rounded-btn px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cova-accent focus-visible:ring-offset-2 focus-visible:ring-offset-cova-bg disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-btn px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cova-accent focus-visible:ring-offset-2 focus-visible:ring-offset-cova-bg disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
     @apply btn bg-cova-primary text-white hover:bg-cova-hover;
   }
   .btn-secondary {
-    @apply btn border border-cova-border bg-cova-surface text-cova-text hover:border-cova-primary/50 hover:text-cova-primary;
+    @apply btn border border-cova-border bg-cova-surface text-cova-text hover:border-cova-primary/50 hover:text-cova-accent;
   }
   .btn-ghost {
     @apply btn px-3 text-cova-muted hover:bg-cova-elevated hover:text-cova-text;
@@ -220,17 +247,25 @@ h2 {
 
   /* Navigation rows in the desktop sidebar and mobile drawer. */
   .sidebar-item {
-    @apply flex w-full items-center gap-3 rounded-btn px-3 py-2.5 text-left text-sm font-medium text-cova-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cova-accent focus-visible:ring-offset-2 focus-visible:ring-offset-cova-surface;
+    @apply flex w-full items-center gap-3 rounded-btn px-3 py-1.5 text-left text-sm font-medium text-cova-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cova-accent focus-visible:ring-offset-2 focus-visible:ring-offset-cova-surface;
   }
+  #demo-drawer .sidebar-item { min-height: 44px; }
   .sidebar-item:hover {
     @apply bg-cova-elevated text-cova-text;
   }
   .sidebar-item-active,
   .sidebar-item-active:hover {
-    @apply bg-cova-primary/15 text-cova-primary;
+    @apply bg-cova-primary text-white;
   }
-  .sidebar-item-active {
-    box-shadow: inset 3px 0 0 0 rgb(var(--cova-primary-rgb));
+  .tour-target {
+    outline: 2px solid var(--cova-accent);
+    outline-offset: 3px;
+    scroll-margin-block: 1rem;
+    box-shadow: 0 0 0 6px rgb(var(--cova-primary-rgb) / 0.16);
+  }
+
+  .preview-in {
+    animation: fade-in 180ms ease-out;
   }
 
   /* Empty / no-results states. */
@@ -253,6 +288,28 @@ h2 {
   }
   .form-actions {
     @apply mt-5 flex flex-wrap items-center justify-end gap-2 border-t border-cova-border pt-4;
+  }
+
+  /* Match the phone preview even when the browser window is wide. */
+  @container screen (width < 38rem) {
+    .demo-content {
+      overflow-wrap: anywhere;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .demo-content .input {
+      min-width: 0;
+      max-width: 100%;
+      min-height: 44px;
+      font-size: 1rem;
+    }
+    .demo-content .icon-btn,
+    .demo-content button[aria-label]:has(> svg:only-child) {
+      min-height: 44px;
+      min-width: 44px;
+    }
+    .demo-content .empty-state { padding: 2rem 1rem; }
+    .demo-content .form-actions > button { flex: 1 1 auto; }
+    .demo-content input[type='range'] { min-height: 44px; }
   }
 
   /* Thin scrollbar for the demo sidebar / drawer. */
@@ -344,6 +401,11 @@ h2 {
     opacity: 1;
     transform: none;
   }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 /* Gentle floating motion for the hero mockup */
